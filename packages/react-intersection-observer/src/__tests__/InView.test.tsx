@@ -1,4 +1,5 @@
 import { render, screen } from "@testing-library/react";
+import { StrictMode } from "react";
 import { userEvent } from "vitest/browser";
 import { InView } from "../InView";
 import { defaultFallbackInView } from "../observe";
@@ -267,6 +268,62 @@ test("plain children should not catch bubbling onChange event", async () => {
   const input = getByLabelText("input");
   await userEvent.type(input, "changed value");
   expect(onChange).not.toHaveBeenCalled();
+});
+
+test.each([false, true])(
+  "should trigger fallback once per element with StrictMode=%s",
+  (strict) => {
+    vi.stubGlobal("IntersectionObserver", undefined);
+    try {
+      const callback = vi.fn();
+      const view = (as: "div" | "span") => {
+        const child = (
+          <InView as={as} triggerOnce fallbackInView onChange={callback}>
+            content
+          </InView>
+        );
+        return strict ? <StrictMode>{child}</StrictMode> : child;
+      };
+      const { rerender, unmount } = render(view("div"));
+      expect(callback).toHaveBeenCalledTimes(1);
+      expect(callback).toHaveBeenCalledWith(
+        true,
+        expect.objectContaining({ target: screen.getByText("content") }),
+      );
+
+      rerender(view("span"));
+      expect(callback).toHaveBeenCalledTimes(2);
+      unmount();
+      render(view("span"));
+      expect(callback).toHaveBeenCalledTimes(3);
+    } finally {
+      vi.unstubAllGlobals();
+    }
+  },
+);
+
+test("should trigger the global fallback once across skip changes", () => {
+  vi.stubGlobal("IntersectionObserver", undefined);
+  defaultFallbackInView(true);
+  try {
+    const callback = vi.fn();
+    const view = (skip: boolean) => (
+      <InView triggerOnce skip={skip} onChange={callback}>
+        {({ inView, ref }) => <div ref={ref}>{String(inView)}</div>}
+      </InView>
+    );
+    const { rerender } = render(view(true));
+    expect(callback).not.toHaveBeenCalled();
+    rerender(view(false));
+    screen.getByText("true");
+    expect(callback).toHaveBeenCalledTimes(1);
+    rerender(view(true));
+    rerender(view(false));
+    expect(callback).toHaveBeenCalledTimes(1);
+  } finally {
+    defaultFallbackInView(undefined);
+    vi.unstubAllGlobals();
+  }
 });
 
 test("should render with fallback", () => {
