@@ -68,7 +68,8 @@ export class InView extends React.Component<
 > {
   node: Element | null = null;
   _unobserveCb: (() => void) | null = null;
-  private fallbackTargets?: WeakSet<Element>;
+  // The element that already got a true fallback with `triggerOnce`
+  private fallbackNode: Element | null = null;
   lastInView: boolean | undefined;
 
   constructor(props: IntersectionObserverProps | PlainChildrenProps) {
@@ -86,7 +87,7 @@ export class InView extends React.Component<
   }
 
   componentDidUpdate(prevProps: IntersectionObserverProps) {
-    if (!this.props.triggerOnce) this.fallbackTargets = undefined;
+    if (!this.props.triggerOnce || this.props.skip) this.fallbackNode = null;
 
     // If a IntersectionObserver option changed, reinit the observer
     if (
@@ -113,12 +114,7 @@ export class InView extends React.Component<
 
     // A synchronous fallback can fire from the ref before componentDidMount
     // or a StrictMode replay tries to observe the same element again.
-    if (
-      typeof window.IntersectionObserver === "undefined" &&
-      this.fallbackTargets?.has(this.node)
-    ) {
-      return;
-    }
+    if (this.node === this.fallbackNode) return;
 
     const {
       threshold,
@@ -182,9 +178,9 @@ export class InView extends React.Component<
 
     if (inView && this.props.triggerOnce) {
       if (typeof window.IntersectionObserver === "undefined") {
-        this.fallbackTargets ??= new WeakSet();
-        this.fallbackTargets.add(entry.target);
+        this.fallbackNode = entry.target;
       }
+      // If `triggerOnce` is true, we should stop observing the element.
       this.unobserve();
     }
     if (!isPlainChildren(this.props)) {

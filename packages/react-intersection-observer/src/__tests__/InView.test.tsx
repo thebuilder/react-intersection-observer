@@ -302,13 +302,13 @@ test.each([false, true])(
   },
 );
 
-test("should trigger the global fallback once across skip changes", () => {
+test("should trigger the global fallback again after skip or triggerOnce is turned off", () => {
   vi.stubGlobal("IntersectionObserver", undefined);
   defaultFallbackInView(true);
   try {
     const callback = vi.fn();
-    const view = (skip: boolean) => (
-      <InView triggerOnce skip={skip} onChange={callback}>
+    const view = (skip: boolean, triggerOnce = true) => (
+      <InView triggerOnce={triggerOnce} skip={skip} onChange={callback}>
         {({ inView, ref }) => <div ref={ref}>{String(inView)}</div>}
       </InView>
     );
@@ -318,10 +318,45 @@ test("should trigger the global fallback once across skip changes", () => {
     screen.getByText("true");
     expect(callback).toHaveBeenCalledTimes(1);
     rerender(view(true));
-    rerender(view(false));
     expect(callback).toHaveBeenCalledTimes(1);
+    rerender(view(false));
+    expect(callback).toHaveBeenCalledTimes(2);
+    rerender(view(false, false));
+    expect(callback).toHaveBeenCalledTimes(3);
   } finally {
     defaultFallbackInView(undefined);
+    vi.unstubAllGlobals();
+  }
+});
+
+test("should trigger fallback when the ref moves, but not when an option changes", () => {
+  vi.stubGlobal("IntersectionObserver", undefined);
+  try {
+    const callback = vi.fn();
+    const view = (active: string, threshold: number) => (
+      <InView
+        triggerOnce
+        fallbackInView
+        threshold={threshold}
+        onChange={callback}
+      >
+        {({ ref }) =>
+          ["a", "b"].map((id) => (
+            <div key={id} ref={id === active ? ref : undefined}>
+              {id}
+            </div>
+          ))
+        }
+      </InView>
+    );
+    const { rerender } = render(view("a", 0));
+    rerender(view("a", 0.5));
+    expect(callback).toHaveBeenCalledTimes(1);
+    rerender(view("b", 0.5));
+    expect(callback).toHaveBeenCalledTimes(2);
+    rerender(view("a", 0.5));
+    expect(callback).toHaveBeenCalledTimes(3);
+  } finally {
     vi.unstubAllGlobals();
   }
 });
