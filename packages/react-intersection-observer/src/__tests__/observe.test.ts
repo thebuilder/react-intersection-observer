@@ -45,6 +45,36 @@ test("should only clean up each observer callback once", () => {
   expect(observer.disconnect).toHaveBeenCalledTimes(1);
 });
 
+test("should normalize mock threshold arrays without mutating the input", () => {
+  const threshold = [0.75, 0.25, 0.5];
+  const element = document.createElement("div");
+  const cb = vi.fn();
+  const unmount = observe(element, cb, { threshold });
+  expect(intersectionMockInstance(element).thresholds).toEqual([
+    0.25, 0.5, 0.75,
+  ]);
+  expect(threshold).toEqual([0.75, 0.25, 0.5]);
+  mockIsIntersecting(element, 0.8);
+  expect(cb).toHaveBeenCalledWith(
+    true,
+    expect.objectContaining({ intersectionRatio: 0.75 }),
+  );
+  unmount();
+});
+
+test("should use the default threshold for an empty mock threshold array", () => {
+  const element = document.createElement("div");
+  const cb = vi.fn();
+  const unmount = observe(element, cb, { threshold: [] });
+  expect(intersectionMockInstance(element).thresholds).toEqual([0]);
+  mockIsIntersecting(element, 0.5);
+  expect(cb).toHaveBeenCalledWith(
+    true,
+    expect.objectContaining({ intersectionRatio: 0 }),
+  );
+  unmount();
+});
+
 test("should convert options to id", () => {
   expect(
     optionsToId({

@@ -125,10 +125,11 @@ export function setupIntersectionMocking(mockFn: typeof vi.fn) {
       elements: new Set<Element>(),
       created: Date.now(),
     };
+    const thresholds = Array.isArray(options.threshold)
+      ? [...options.threshold].sort((a, b) => a - b)
+      : [options.threshold ?? 0];
     const instance: IntersectionObserverWithScrollMargin = {
-      thresholds: Array.isArray(options.threshold)
-        ? options.threshold
-        : [options.threshold ?? 0],
+      thresholds: thresholds.length ? thresholds : [0],
       root: options.root ?? null,
       rootMargin: options.rootMargin ?? "",
       scrollMargin: options.scrollMargin ?? "",
