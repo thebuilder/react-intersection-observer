@@ -70,7 +70,6 @@ export interface Look {
   /** The frame, and the dashes around what `rootMargin` adds. */
   frame: string;
   margin: string;
-  spark: string;
   /** Blocks out of view. */
   asleep: string;
   /** What they wake up in. The first is the logo's. */
@@ -88,7 +87,6 @@ export const looks: Record<Mode, Look> = {
     paper: "#2a2250",
     frame: palettes.dark.foreground,
     margin: palettes.dark.code.call,
-    spark: palettes.dark.code.value,
     asleep: "#443a78",
     awake: ["#a493f5", "#7fe6ec", "#ffd9a8", "#f7a49b", "#f1eeff"],
     ink: "#1a1430",
@@ -101,7 +99,6 @@ export const looks: Record<Mode, Look> = {
     paper: "#ffffff",
     frame: palettes.light.foreground,
     margin: palettes.light.accent,
-    spark: palettes.light.accent,
     asleep: "#cfc8e6",
     awake: ["#8f7cf0", "#58cdd6", "#ffc278", "#f3938b", "#b9f0d2"],
     ink: "#1a1430",

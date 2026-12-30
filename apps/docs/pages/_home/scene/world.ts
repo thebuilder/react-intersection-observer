@@ -22,7 +22,6 @@ import {
   type State,
   stateAt,
 } from "./page";
-import { createSparks } from "./sparks";
 
 /** The part of the canvas that is clear of words, in CSS pixels. */
 export interface Stage {
@@ -116,7 +115,6 @@ async function assemble({ canvas, mode }: Options, disposables: Disposable[]) {
   );
   const frame = createFrame(kit);
   const blocks = createBlocks(kit);
-  const sparks = createSparks(kit);
 
   const setMode = (now: Mode) => {
     const look = looks[now];
@@ -125,7 +123,7 @@ async function assemble({ canvas, mode }: Options, disposables: Disposable[]) {
     lights.sky.groundColor.set(look.ground);
     lights.sky.intensity = look.sky;
     lights.sun.intensity = look.sun;
-    for (const part of [frame, blocks, sparks]) part.setLook(look);
+    for (const part of [frame, blocks]) part.setLook(look);
   };
   setMode(mode);
 
@@ -176,11 +174,7 @@ async function assemble({ canvas, mode }: Options, disposables: Disposable[]) {
       const below = (1 - smooth(0, 0.75, intro)) ** 2;
       state.scroll -= below * 11;
 
-      const counting = at > 2.35 && at < 3.4 && !life.still;
-      const { inView, moving } = blocks.update(state, life, (block, y, odd) => {
-        if (counting && !block.crowd) sparks.throw(block.x, y, odd);
-      });
-      const flying = sparks.update(life.delta);
+      const { inView, moving } = blocks.update(state, life);
       frame.update(state, intro);
       sheet.position.set(0, below * -60, -0.15);
       sheet.scale.x = 1 + smooth(0, 0.7, state.crowd) * 4.9;
@@ -198,7 +192,7 @@ async function assemble({ canvas, mode }: Options, disposables: Disposable[]) {
         countRecorded(state.scroll),
       );
       renderer.render(scene, camera);
-      return moving || flying;
+      return moving;
     },
     dispose() {
       for (const item of disposables) item.dispose();

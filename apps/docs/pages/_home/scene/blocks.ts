@@ -184,21 +184,13 @@ export const createBlocks = ({ crowd, keep }: Kit) => {
       colours = look.awake.map((value) => new Color(value));
       ink.color.set(look.ink);
     },
-    /** `onWake` hears of every one that comes into view. */
-    update(
-      state: State,
-      life: Life,
-      onWake: (block: Block, y: number, odd: number) => void,
-    ) {
+    update(state: State, life: Life) {
       let moving = false;
       let inView = 0;
       for (const person of people) {
-        const { block, odd } = person;
-        const before = person.inView;
+        const { block } = person;
         person.inView = isInView(block, state);
         if (person.inView) inView++;
-        if (person.inView && !before)
-          onWake(block, state.scroll - block.y, odd);
         if (spring(person, life)) moving = true;
         drawBody(person, state, life);
         drawEyes(person, life);
