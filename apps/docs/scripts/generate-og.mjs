@@ -1,4 +1,4 @@
-// Renders the landing page's Open Graph card (1200x630) to public/og-home.png
+// Renders the landing page's Open Graph card (1200x630) to public/og-landing.png
 // with Takumi, the renderer Blume uses for the per-page cards. The card is the
 // landing page's headline beside a still of its scene, `og-scene.png`: the page
 // at 1200x630 in the dark theme, with everything but the canvas hidden.
@@ -11,7 +11,7 @@ import { container, image, text } from "takumi-js/helpers";
 import { palettes } from "../theme/palette.ts";
 
 const at = (path) => fileURLToPath(new URL(path, import.meta.url));
-const OUT = at("../public/og-home.png");
+const OUT = at("../public/og-landing.png");
 const { background, foreground, muted } = palettes.dark;
 
 const font = async (name, family) => ({
