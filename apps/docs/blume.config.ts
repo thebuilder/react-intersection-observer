@@ -19,7 +19,7 @@ const sans = {
 export default defineConfig({
   title: "React Intersection Observer",
   description:
-    "React hooks and components for the Intersection Observer API. Scroll animations, lazy loading, impressions, and infinite scroll.",
+    "React hooks and a component for the Intersection Observer API. Scroll animations, lazy loading, impressions, and infinite scroll.",
   logo: {
     image: "/logo-horizontal.svg",
     // The horizontal mark already carries the wordmark, so hide the extra text

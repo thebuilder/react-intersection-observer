@@ -6,22 +6,22 @@ export const INSTALL = "npm i react-intersection-observer";
 export const beats = [
   {
     title: "Know when an element meets the viewport",
-    text: "React hooks and a component for the Intersection Observer API. Typed, and under 1.4 kB.",
+    text: "React hooks and a component for the Intersection Observer API. Typed, and under 1.4 kB for the one you import.",
     code: `const { ref, inView } = useInView({
   threshold: 0.5,
 });`,
   },
   {
     title: "Scroll it in, and it turns true",
-    text: "Put `ref` on an element. `useInView` gives you `inView`, ready to use in your render.",
+    text: "Put `ref` on an element. With a threshold of 0.5, `inView` is true while at least half of it is visible, and false again when it leaves.",
     code: `<section ref={ref}>
   {inView ? "In view" : "Waiting"}
 </section>`,
   },
   {
     title: "Start before it shows",
-    text: "Grow the viewport with `rootMargin`, and an image can load before someone scrolls to it.",
-    code: `<InView rootMargin="200px">
+    text: "Grow the viewport with `rootMargin`, and an image loads before someone scrolls to it. `triggerOnce` keeps it there.",
+    code: `<InView rootMargin="200px" triggerOnce>
   {({ ref, inView }) => (
     <figure ref={ref}>
       {inView && <img src={src} />}
@@ -38,7 +38,7 @@ export const beats = [
   },
   {
     title: "Thousands of elements, one observer",
-    text: "Elements with the same options share a single `IntersectionObserver`, so long pages stay cheap.",
+    text: "Call `useInView` in every `Post`. Those with the same options share a single `IntersectionObserver`, so long pages stay cheap.",
     code: `{posts.map((post) => (
   <Post key={post.id} {...post} />
 ))}`,
@@ -59,7 +59,7 @@ return (
   },
   {
     name: "useOnInView",
-    text: "When something should happen, but nothing on screen changes. It never causes a render.",
+    text: "When something should happen, but nothing on screen changes. The hook itself never causes a render.",
     code: `const ref = useOnInView((inView) => {
   if (inView) prefetch("/pricing");
 });`,
@@ -78,7 +78,7 @@ return (
 export const uses = [
   {
     href: "/guides/recipes#lazy-image-loading",
-    title: "Load images late",
+    title: "Lazy-load images",
     text: "Leave them out until they are about to be seen.",
   },
   {
@@ -89,17 +89,30 @@ export const uses = [
   {
     href: "/guides/recipes#track-an-impression",
     title: "Count impressions",
-    text: "Record a view when half of it has been on screen.",
+    text: "Record a view when half of the element has been on screen.",
   },
   {
     href: "/guides/recipes#infinite-scrolling",
-    title: "Scroll without end",
+    title: "Infinite scroll",
     text: "Fetch the next page before the reader reaches the last row.",
   },
 ];
 
-export const testExample = `import { mockAllIsIntersecting }
-from "react-intersection-observer/test-utils";
+export const firstExample = `import { useInView } from
+  "react-intersection-observer";
+
+export function Section() {
+  const { ref, inView } = useInView();
+
+  return (
+    <section ref={ref}>
+      {inView ? "In view" : "Waiting"}
+    </section>
+  );
+}`;
+
+export const testExample = `import { mockAllIsIntersecting } from
+  "react-intersection-observer/test-utils";
 
 test("loads the chart when seen", () => {
   render(<Report />);

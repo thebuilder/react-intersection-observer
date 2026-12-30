@@ -73,7 +73,8 @@ function LiveObserverDemo() {
             <dd>{entry?.intersectionRatio.toFixed(2) ?? "undefined"}</dd>
           </dl>
           <p className="example__note">
-            The ratio is the one from the last time the threshold was crossed.
+            The ratio comes with the observer&apos;s last update, so it
+            doesn&apos;t follow every scroll.
           </p>
         </div>
       </div>

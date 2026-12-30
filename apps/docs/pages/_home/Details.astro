@@ -1,6 +1,6 @@
 ---
 import Code from "./Code.astro";
-import { testExample, uses, ways } from "./copy";
+import { firstExample, testExample, uses, ways } from "./copy";
 import Demo from "./Demo.tsx";
 import Install from "./Install.astro";
 import Start from "./Start.astro";
@@ -21,7 +21,7 @@ import Start from "./Start.astro";
   <section aria-labelledby="ways">
     <div class="details__intro">
       <h2 id="ways">Three ways to use it</h2>
-      <p>They take the same options and only differ in how they give you the result.</p>
+      <p>All three take a <code>threshold</code>, a <code>rootMargin</code> and <code>triggerOnce</code>. They differ in how you get the result.</p>
     </div>
     <div>
       {
@@ -40,7 +40,7 @@ import Start from "./Start.astro";
 
   <section aria-labelledby="uses">
     <div class="details__intro">
-      <h2 id="uses">What people reach for it for</h2>
+      <h2 id="uses">Common uses</h2>
     </div>
     <ul class="uses">
       {
@@ -60,8 +60,12 @@ import Start from "./Start.astro";
     <div class="details__intro">
       <h2 id="test">Test it without scrolling</h2>
       <p>
-        jsdom and happy-dom have no layout, so nothing is ever in view. The test
-        utilities let you decide what is, in Vitest and Jest.
+        Simulated DOMs like jsdom and happy-dom can't tell you what is in view.
+        The test utilities replace the observer, so your test decides.
+      </p>
+      <p>
+        They set themselves up in Jest, and in Vitest with <code>globals</code> on.
+        Without globals, <a href="/testing/mocking-intersections#manual-setup-without-globals">set up the mock yourself</a>.
       </p>
       <p>
         To test real scrolling, <a href="/testing/browser-mode">run it in a browser</a> instead.
@@ -80,8 +84,8 @@ import Start from "./Start.astro";
         <dd>Types are included.</dd>
       </div>
       <div>
-        <dt>Under 1.4 kB</dt>
-        <dd>Import one hook and the rest is left out of your bundle.</dd>
+        <dt>Under 1.4 kB each</dt>
+        <dd>Minified and compressed. What you don't import is left out.</dd>
       </div>
       <div>
         <dt>Renders on the server</dt>
@@ -91,18 +95,22 @@ import Start from "./Start.astro";
         </dd>
       </div>
       <div>
-        <dt>Observers are shared</dt>
+        <dt>Uses the browser's observer</dt>
         <dd>
-          Elements with the same options use one <code>IntersectionObserver</code> between them.
+          Every current browser has <code>IntersectionObserver</code>. For ones that don't,
+          <a href="/guides/ssr#fallback-for-unsupported-clients">set a fallback</a>.
         </dd>
       </div>
     </dl>
   </section>
 
-  <section class="details__end">
-    <h2>Start with one element</h2>
-    <Install />
-    <Start />
+  <section aria-labelledby="start" class="details__pair">
+    <div class="details__intro">
+      <h2 id="start">Start with one element</h2>
+      <Install />
+      <Start />
+    </div>
+    <Code code={firstExample} />
   </section>
 </div>
 

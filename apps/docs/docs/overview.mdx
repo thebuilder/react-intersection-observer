@@ -1,14 +1,14 @@
 ---
 title: Overview
 seo:
-  description: React hooks and components that tell you when an element enters or leaves the viewport or a scroll container.
+  description: React hooks and a component that tell you when an element enters or leaves the viewport or a scroll container.
 sidebar:
   label: Overview
   order: 0
 ---
 
 <p class="text-lg text-muted-foreground">
-  A React implementation of the <a href="https://developer.mozilla.org/en-US/docs/Web/API/Intersection_Observer_API">Intersection Observer API</a> that tells you when an element enters or leaves the viewport. Use <a href="/api/core-apis#useinview">hooks</a> for React state or effects, or <a href="/api/core-apis#inview">&lt;InView&gt;</a> for render props and plain children.
+  React hooks and a component for the <a href="https://developer.mozilla.org/en-US/docs/Web/API/Intersection_Observer_API">Intersection Observer API</a>. They tell you when an element enters or leaves the viewport. Use the <a href="/api/core-apis#useinview">hooks</a> for React state or effects, or <a href="/api/core-apis#inview">&lt;InView&gt;</a> for render props and plain children.
 </p>
 
 Use it to [lazy-load content](/guides/recipes#lazy-image-loading), trigger [scroll-based animations](/guides/recipes#scroll-triggered-animation), [track impressions](/guides/recipes#track-an-impression), prefetch data, highlight visible sections, and [load more results](/guides/recipes#infinite-scrolling).
@@ -38,7 +38,7 @@ Attach `ref` to an element and use `inView` in the render. The browser viewport 
 | When you need to | Use | Why |
 | --- | --- | --- |
 | Change what a component renders | [`useInView`](/api/core-apis#useinview) | Returns a `ref`, `inView`, and the latest `entry`. |
-| Run an impression, prefetch, or analytics callback | [`useOnInView`](/api/core-apis#useoninview) | Calls your callback without a hook-owned state update. |
+| Run an impression, prefetch, or analytics callback | [`useOnInView`](/api/core-apis#useoninview) | Calls your callback without re-rendering. |
 | Keep observation close to render props or a wrapper | [`<InView>`](/api/core-apis#inview) | Provides render props and supports plain children. |
 
 ## Try it
@@ -52,7 +52,7 @@ The hook above uses the browser viewport. This demo adds a custom scroll root an
 - **Shared observer instances.** Targets that use the same options share one `IntersectionObserver`, so observing hundreds of elements is cheap.
 - **Types in the package.** Hooks, components, options, and entries are typed. There is no `@types` package to install.
 - **Two test layers.** `react-intersection-observer/test-utils` drives deterministic transitions, and [Browser Mode](/testing/browser-mode) runs the browser's own observer.
-- **Separate entry points.** Import only `useInView` and the rest is tree shaken away. It is under 1.4 kB, minified and compressed.
+- **Tree-shakeable.** Import only `useInView` and the rest is left out of your bundle. It is under 1.4 kB, minified and compressed.
 
 ## Where to go next
 

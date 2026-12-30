@@ -54,12 +54,20 @@ function LazyImageDemo() {
 
 function RevealDemo() {
   const [root, setRoot] = useState<HTMLElement | null>(null);
-  const { inView, ref } = useInView({ root, threshold: 0.7 });
+  const { inView, ref } = useInView({
+    root,
+    threshold: 0.2,
+    triggerOnce: true,
+  });
 
   return (
     <Example
-      detail="The text is always in the document. Only its style changes, once 70% of it is visible."
-      status={inView ? "70% is visible" : "Less than 70% is visible"}
+      detail="The text is always in the document. Only its style changes, once, when a fifth of it is visible."
+      status={
+        inView
+          ? "The section has been revealed"
+          : "The section has not been seen"
+      }
       title="Reveal a section as it arrives"
     >
       <ScrollView
@@ -98,7 +106,7 @@ function ImpressionDemo() {
   return (
     <Example
       detail="Recorded once, when half of the card has been visible."
-      status={recorded ? "Recorded article_visible" : "Nothing recorded yet"}
+      status={recorded ? "Impression recorded" : "Nothing recorded yet"}
       title="Record one impression"
     >
       <ScrollView label="Scrollable page with a card in it" setRoot={setRoot}>

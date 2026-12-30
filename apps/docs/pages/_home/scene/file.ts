@@ -64,7 +64,7 @@ export const wide: readonly (readonly Line[])[] = [
       ["t", "<"],
       ["f", "InView"],
       ["+", ' rootMargin="200px"'],
-      ["t", ">"],
+      ["t", " triggerOnce>"],
     ],
     [["t", "  {({ ref, inView }) => ("]],
     [
@@ -184,10 +184,8 @@ export const narrow: readonly (readonly Line[])[] = [
       ["t", "<"],
       ["f", "InView"],
     ],
-    [
-      ["+", '  rootMargin="200px"'],
-      ["t", ">"],
-    ],
+    [["+", '  rootMargin="200px"']],
+    [["t", "  triggerOnce>"]],
     [["t", "  {({ ref, inView }) =>"]],
     [
       ["t", "    <"],
@@ -196,9 +194,9 @@ export const narrow: readonly (readonly Line[])[] = [
     ],
     [
       ["t", "      {inView && <"],
-      ["f", "Img"],
-      ["t", " />}"],
+      ["f", "img"],
     ],
+    [["t", "        src={src} />}"]],
     [
       ["t", "    </"],
       ["f", "figure"],
@@ -244,8 +242,9 @@ export const narrow: readonly (readonly Line[])[] = [
     [
       ["t", "  <"],
       ["f", "Post"],
-      ["t", " key={post.id} />"],
+      ["t", " key={post.id}"],
     ],
+    [["t", "    {...post} />"]],
     [["t", "))}"]],
   ],
 ];
@@ -288,9 +287,7 @@ export const cardSnippets: readonly (readonly (readonly Token[])[])[] = [
     [
       ["t", "<"],
       ["f", "InView"],
-      ["t", " rootMargin="],
-      ["n", '"200px"'],
-      ["t", ">"],
+      ["t", " triggerOnce>"],
     ],
     [["t", "  {({ ref, inView }) => ("]],
     [

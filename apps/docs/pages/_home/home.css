@@ -419,11 +419,6 @@ body:has(.story[data-scene]:not([data-covered])) [data-blume-header] {
   max-width: 34em;
 }
 
-.details__end {
-  display: grid;
-  gap: 1.625rem;
-}
-
 /* The demo */
 .demo {
   --demo-rest: color-mix(
