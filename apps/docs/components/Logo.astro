@@ -17,7 +17,7 @@ interface Props {
 
 const { logo, site } = Astro.props;
 const brandHref = logo?.href ?? "/";
-const brandText = logo?.text ?? site.title;
+const brandText = logo?.text || site.title;
 const logoSvg = logo?.svg;
 const logoLight = logo?.light;
 const logoDark = logo?.dark ?? logo?.light;

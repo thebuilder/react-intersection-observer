@@ -68,10 +68,6 @@
   width: min(100%, 27.5rem);
 }
 
-.home-install__command {
-  white-space: nowrap;
-}
-
 .home-install [data-install-state] {
   font: 600 0.95rem var(--blume-font-body);
 }
@@ -92,7 +88,12 @@
   padding: 0 1.375rem;
 }
 
-.home-start .home-start__docs {
+.story .home-start a {
+  background: var(--color-background);
+}
+
+.home-start a.home-start__docs,
+.story .home-start a.home-start__docs {
   background: var(--color-action);
   box-shadow: none;
   color: var(--color-action-foreground);
@@ -114,7 +115,7 @@
   position: relative;
 }
 
-.story__canvas {
+.story__scene {
   display: none;
 }
 
@@ -122,6 +123,13 @@
   display: grid;
   gap: 1.375rem;
   padding-block: clamp(2.5rem, 7vw, 5.5rem);
+}
+
+.story__start {
+  align-items: center;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1rem 2rem;
 }
 
 .story :is(h1, h2) {
@@ -139,13 +147,18 @@
   margin-top: -4rem;
 }
 
-.story[data-scene] .story__canvas {
+.story[data-scene] .story__scene {
   display: block;
-  height: 100lvh;
-  inset: 0 0 auto;
-  opacity: 0;
+  inset: 0;
   pointer-events: none;
-  position: fixed;
+  position: absolute;
+}
+
+.story[data-scene] .story__canvas {
+  height: 100lvh;
+  opacity: 0;
+  position: sticky;
+  top: 0;
   transition: opacity 0.6s;
 }
 
@@ -168,14 +181,16 @@
   height: 150vh;
 }
 
+/* Starts early, so its words are in place before they fade in. */
 .story[data-scene] .story__beat:last-child {
-  height: 115vh;
+  height: 160vh;
+  margin-top: -45vh;
 }
 
 .story[data-scene] .story__copy {
   align-content: end;
   gap: 1rem;
-  height: 100svh;
+  min-height: 100svh;
   padding-block: 6rem clamp(1.5rem, 5vh, 3.5rem);
   position: sticky;
   top: 0;
@@ -188,6 +203,11 @@
   overflow: hidden;
   position: absolute;
   width: 1px;
+}
+
+/* A block that scrolls can take focus, and nobody would see it. */
+.story[data-scene] .story__code pre {
+  overflow: visible;
 }
 
 .story[data-scene] p {
@@ -240,14 +260,7 @@
   }
 
   .story[data-scene] .story__beat:first-of-type .story__copy {
-    column-gap: 2rem;
-    grid-template-columns: auto auto;
-    justify-content: start;
-    width: max-content;
-  }
-
-  .story[data-scene] .story__beat:first-of-type :is(h1, p) {
-    grid-column: 1 / -1;
+    width: min(100%, 45rem);
   }
 
   .story[data-scene] .home-install {
@@ -269,7 +282,7 @@
   }
 
   .home-install {
-    font-size: 0.875rem;
+    font-size: min(0.875rem, 3.7vw);
   }
 }
 
@@ -306,7 +319,8 @@
 }
 
 /* Nothing sits behind the header while the scene does. */
-body:has(.story[data-scene]:not([data-covered])) [data-blume-header] {
+body:has(.story[data-scene]:not([data-covered], [data-leaving]))
+[data-blume-header] {
   background: none;
   backdrop-filter: none;
 }
@@ -528,8 +542,8 @@ body:has(.story[data-scene]:not([data-covered])) [data-blume-header] {
 
 .demo__options input[type="range"] {
   accent-color: var(--color-action);
-  height: 2.75rem;
-  margin-bottom: 1.25rem;
+  height: 1.5rem;
+  margin-block: 0.625rem 1.875rem;
   width: 100%;
 }
 

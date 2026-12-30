@@ -44,7 +44,7 @@ function Picture({
   });
 
   return (
-    <figure data-in-view={inView} ref={ref}>
+    <figure aria-label={`Picture ${index + 1}`} data-in-view={inView} ref={ref}>
       <img
         alt=""
         height={600}
@@ -126,6 +126,13 @@ export default function Demo() {
     threshold,
     triggerOnce,
   };
+  const summary = status(seen.filter(Boolean).length, triggerOnce);
+  // Read out once the list has come to rest, not for every picture that passes.
+  const [spoken, setSpoken] = useState("");
+  useEffect(() => {
+    const timer = setTimeout(() => setSpoken(summary), 700);
+    return () => clearTimeout(timer);
+  }, [summary]);
   const key = `${threshold}-${margin}-${triggerOnce}`;
 
   return (
@@ -160,7 +167,7 @@ export default function Demo() {
       </div>
       <div className="demo__options">
         <label htmlFor={`${id}-threshold`}>
-          threshold<output>{threshold}</output>
+          threshold<span aria-hidden="true">{threshold}</span>
         </label>
         <input
           id={`${id}-threshold`}
@@ -175,7 +182,7 @@ export default function Demo() {
           value={threshold}
         />
         <label htmlFor={`${id}-margin`}>
-          rootMargin<output>{margin}px</output>
+          rootMargin<span aria-hidden="true">{margin}px</span>
         </label>
         <input
           aria-valuetext={`${margin} pixels`}
@@ -201,8 +208,9 @@ export default function Demo() {
           />
           triggerOnce
         </label>
-        <p aria-live="polite">
-          {status(seen.filter(Boolean).length, triggerOnce)}
+        <p aria-hidden="true">{summary}</p>
+        <p aria-live="polite" className="sr-only">
+          {spoken}
         </p>
       </div>
     </div>

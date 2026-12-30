@@ -3,18 +3,25 @@ import Code from "./Code.astro";
 import { beats } from "./copy";
 import Install from "./Install.astro";
 import Start from "./Start.astro";
+import { SCENE_QUERY } from "./scene/support";
 import Words from "./Words.astro";
 ---
 
 <div class="story" data-story>
-  <script is:inline>
+  <script is:inline define:vars={{ query: SCENE_QUERY }}>
     // Decided before first paint, so the page doesn't change height when the
     // scene arrives. Without WebGL the story is a plain page.
-    if ("WebGL2RenderingContext" in window && !navigator.connection?.saveData) {
+    if (
+      "WebGL2RenderingContext" in window &&
+      !navigator.connection?.saveData &&
+      matchMedia(query).matches
+    ) {
       document.currentScript.parentElement.dataset.scene = "loading";
     }
   </script>
-  <div aria-hidden="true" class="story__canvas" data-canvas></div>
+  <div aria-hidden="true" class="story__scene">
+    <div class="story__canvas" data-canvas></div>
+  </div>
   {
     beats.map(({ title, text, code }, index) => {
       const Heading = index === 0 ? "h1" : "h2";
@@ -28,8 +35,13 @@ import Words from "./Words.astro";
             <p>
               <Words text={text} />
             </p>
-            {index === 0 && <Install />}
-            {(index === 0 || index === beats.length - 1) && <Start />}
+            {index === 0 && (
+              <div class="story__start">
+                <Install />
+                <Start />
+              </div>
+            )}
+            {index === beats.length - 1 && <Start />}
           </div>
         </section>
       );
@@ -39,14 +51,35 @@ import Words from "./Words.astro";
 
 <script>
   import { mountStory } from "./scene/mount";
+  import { canPlay, SCENE_QUERY } from "./scene/support";
 
+  const find = (page: Document) =>
+    page.querySelector<HTMLElement>("[data-story]");
   let dispose = () => {};
-  document.addEventListener("astro:page-load", () => {
-    const story = document.querySelector<HTMLElement>("[data-story]");
+  const start = () => {
+    const story = find(document);
     if (story?.dataset.scene) dispose = mountStory(story);
-  });
-  document.addEventListener("astro:before-swap", () => {
+  };
+  const stop = () => {
     dispose();
     dispose = () => {};
+  };
+
+  document.addEventListener("astro:page-load", start);
+  document.addEventListener("astro:before-swap", (event) => {
+    stop();
+    // Inline scripts only run on the first visit. The page has to have its
+    // full height here, before the router restores the scroll position.
+    const story = find(event.newDocument);
+    if (story && canPlay()) story.dataset.scene = "loading";
+  });
+  // Zooming in far enough swaps the scene for the plain page, and back.
+  matchMedia(SCENE_QUERY).addEventListener("change", () => {
+    const story = find(document);
+    if (!story || !canPlay() === !story.dataset.scene) return;
+    if (canPlay()) {
+      story.dataset.scene = "loading";
+      start();
+    } else story.dispatchEvent(new Event("story:leave"));
   });
 </script>

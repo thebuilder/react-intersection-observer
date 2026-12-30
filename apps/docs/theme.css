@@ -91,7 +91,7 @@ aside nav a.flex[aria-current="page"] {
 
 /* The landing page has Blume's own logo slot, which is smaller. */
 [data-blume-header] svg#light {
-  height: 2rem;
+  height: min(2rem, 8.2vw);
 }
 
 @media (max-width: 29.999rem) {

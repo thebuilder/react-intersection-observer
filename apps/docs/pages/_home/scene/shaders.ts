@@ -10,6 +10,12 @@ const IN_VIEW = /* glsl */ `
   float inView(float y) { return smoothstep(uHalf + .9, uHalf - .1, abs(y)); }
 `;
 
+/** Nothing is printed under the page's header. In pixels, from the bottom. */
+const BELOW_HEADER = /* glsl */ `
+  uniform vec2 uHeader;
+  float belowHeader() { return 1. - smoothstep(uHeader.x, uHeader.y, gl_FragCoord.y); }
+`;
+
 export const surface = {
   vertex: /* glsl */ `
     varying vec3 vWorld;
@@ -60,6 +66,7 @@ export const type = {
     }
   `,
   fragment: /* glsl */ `
+    ${BELOW_HEADER}
     uniform sampler2D uMap;
     uniform vec4 uCut;
     uniform vec2 uSheet;
@@ -80,11 +87,12 @@ export const type = {
         * step(.16, vUv.y) * step(vUv.y, .84);
       vec3 colour = mix(ink.rgb / max(ink.a, .001), uCaret, caret);
       float alpha = max(ink.a * typed * mix(uRest, 1., uOn), caret * uOn);
-      gl_FragColor = vec4(colour, alpha * smoothstep(.02, .7, vInView));
+      gl_FragColor = vec4(colour, alpha * smoothstep(.02, .7, vInView) * belowHeader());
       ${OUTPUT}
     }
   `,
   shadow: /* glsl */ `
+    ${BELOW_HEADER}
     uniform sampler2D uMap;
     uniform vec4 uCut;
     uniform vec2 uSheet;
@@ -102,7 +110,7 @@ export const type = {
       }
       float edge = smoothstep(0., .12, vUv.y) * smoothstep(1., .88, vUv.y);
       gl_FragColor = vec4(0., 0., .02,
-        shade / 25. * edge * smoothstep(0., .2, uLift) * mix(.42, .95, uDark) * vInView);
+        shade / 25. * edge * smoothstep(0., .2, uLift) * mix(.26, .95, uDark) * vInView * belowHeader());
       ${OUTPUT}
     }
   `,
@@ -124,6 +132,7 @@ export const photo = {
     }
   `,
   fragment: /* glsl */ `
+    ${BELOW_HEADER}
     uniform sampler2D uMap;
     uniform float uOpen, uDark, uShadow;
     varying vec2 vUv;
@@ -132,11 +141,11 @@ export const photo = {
       if (uShadow > .5) {
         vec2 edge = min(vUv, 1. - vUv);
         float shade = smoothstep(0., .16, edge.x) * smoothstep(0., .22, edge.y);
-        gl_FragColor = vec4(0., 0., .02, shade * uOpen * mix(.34, .85, uDark) * max(vInView, 0.));
+        gl_FragColor = vec4(0., 0., .02, shade * uOpen * mix(.34, .85, uDark) * vInView * belowHeader());
       } else {
         // Uncovered from the top down, the way an image paints as it loads.
         if (vUv.y < 1. - uOpen || vInView < .01) discard;
-        gl_FragColor = vec4(texture2D(uMap, vUv).rgb, smoothstep(0., .7, vInView));
+        gl_FragColor = vec4(texture2D(uMap, vUv).rgb, smoothstep(0., .7, vInView) * belowHeader());
       }
       ${OUTPUT}
     }

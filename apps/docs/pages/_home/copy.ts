@@ -1,49 +1,40 @@
+import { wide } from "./scene/file";
+
 export const REPOSITORY =
   "https://github.com/thebuilder/react-intersection-observer";
 export const INSTALL = "npm i react-intersection-observer";
 
-/** The five beats of the scroll story. The scene prints the same code. */
-export const beats = [
+const words = [
   {
     title: "Know when an element meets the viewport",
     text: "React hooks and a component for the Intersection Observer API. Typed, and under 1.4 kB for the one you import.",
-    code: `const { ref, inView } = useInView({
-  threshold: 0.5,
-});`,
   },
   {
     title: "Scroll it in, and it turns true",
     text: "Put `ref` on an element. With a threshold of 0.5, `inView` is true while at least half of it is visible, and false again when it leaves.",
-    code: `<section ref={ref}>
-  {inView ? "In view" : "Waiting"}
-</section>`,
   },
   {
     title: "Start before it shows",
     text: "Grow the viewport with `rootMargin`, and an image loads before someone scrolls to it. `triggerOnce` keeps it there.",
-    code: `<InView rootMargin="200px" triggerOnce>
-  {({ ref, inView }) => (
-    <figure ref={ref}>
-      {inView && <img src={src} />}
-    </figure>
-  )}
-</InView>`,
   },
   {
     title: "Do something without a render",
     text: "Record an impression or prefetch a page. `useOnInView` calls your function and leaves React state alone.",
-    code: `const ref = useOnInView((inView) => {
-  if (inView) record(id);
-}, { triggerOnce: true });`,
   },
   {
     title: "Thousands of elements, one observer",
     text: "Call `useInView` in every `Post`. Those with the same options share a single `IntersectionObserver`, so long pages stay cheap.",
-    code: `{posts.map((post) => (
-  <Post key={post.id} {...post} />
-))}`,
   },
 ];
+
+/** The five beats of the scroll story, with the code that the scene prints. */
+export const beats = words.map((beat, index) => ({
+  ...beat,
+  code: wide[index]
+    .filter((line) => typeof line !== "string")
+    .map((line) => line.map(([, text]) => text).join(""))
+    .join("\n"),
+}));
 
 export const ways = [
   {
@@ -116,7 +107,8 @@ export const testExample = `import { mockAllIsIntersecting } from
 
 test("loads the chart when seen", () => {
   render(<Report />);
-  const chart = () => screen.queryByRole("img");
+  const chart = () =>
+    screen.queryByRole("img");
   expect(chart()).toBeNull();
 
   mockAllIsIntersecting(true);

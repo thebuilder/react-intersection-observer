@@ -24,6 +24,9 @@ import { measure, pack, printStrips, typeset } from "./type";
 export const stops = [0, 0.28, 0.55, 0.8, 1] as const;
 const LAST = stops.length - 1;
 
+/** The last beat shows its code first, and then what the code puts on the page. */
+const POSTS = 0.88;
+
 /** The left edge of the code, in world units. */
 const LEFT = -4.03;
 const FIELD_OF_VIEW = 30;
@@ -37,6 +40,10 @@ export interface Pictures {
   alps: CanvasImageSource;
   dunes: CanvasImageSource;
   forest: CanvasImageSource;
+}
+
+interface Disposable {
+  dispose(): void;
 }
 
 interface Options {
@@ -73,23 +80,25 @@ const distance = (progress: number, beat: number) => {
  * One file of code on one flat surface, with the camera close to it. What is in
  * view is lit and typed; what matters in each beat lifts towards the reader.
  */
-export async function createWorld({
-  canvas,
-  font,
-  mode,
-  pictures,
-  tall,
-}: Options) {
-  const renderer = new WebGLRenderer({
-    canvas,
-    antialias: true,
-    alpha: false,
-    powerPreference: "high-performance",
-  });
+export async function createWorld(options: Options) {
+  const disposables: Disposable[] = [];
+  try {
+    return await assemble(options, disposables);
+  } catch (error) {
+    for (const item of disposables) item.dispose();
+    throw error;
+  }
+}
+
+async function assemble(
+  { canvas, font, mode, pictures, tall }: Options,
+  disposables: Disposable[],
+) {
+  const renderer = new WebGLRenderer({ canvas, antialias: true, alpha: false });
+  disposables.push(renderer);
   const scene = new Scene();
   const camera = new PerspectiveCamera(FIELD_OF_VIEW, 1, 0.1, 120);
-  const disposables: { dispose(): void }[] = [renderer];
-  const keep = <T extends { dispose(): void }>(item: T) => {
+  const keep = <T extends Disposable>(item: T) => {
     disposables.push(item);
     return item;
   };
@@ -102,6 +111,7 @@ export async function createWorld({
     uCaret: { value: new Color() },
     uDark: { value: 1 },
     uHalf: { value: 2.4 },
+    uHeader: { value: new Vector2() },
     uLamp: { value: new Vector2() },
     uLit: { value: new Color() },
     uPaper: { value: new Color() },
@@ -139,7 +149,7 @@ export async function createWorld({
   );
 
   /* The code */
-  const pixels = tall ? 52 : 76;
+  const pixels = tall ? 52 : 60;
   const set = typeset(tall ? narrow : wide, tall);
   const { beats } = set;
   const packed = pack(set.strips, pixels);
@@ -198,11 +208,12 @@ export async function createWorld({
   /* The image that <InView> puts on the page */
   const print = paint(1200, 760);
   print.drawImage(pictures.coast, 0, 0, 1200, 760);
+  const printMap = texture(print);
   const shotUniforms = {
     ...shared,
     uAt: { value: 0 },
     uLift: { value: 0 },
-    uMap: { value: texture(print) },
+    uMap: { value: printMap },
     uOpen: { value: 0 },
     uX: { value: tall ? -0.55 : 1.55 },
   };
@@ -343,6 +354,8 @@ export async function createWorld({
   renderer.initTexture(sheetMap);
   await pause();
   renderer.initTexture(albumMap);
+  await pause();
+  renderer.initTexture(printMap);
 
   const size = { width: 1, height: 1, aspect: 1 };
   const target = new Vector3();
@@ -360,7 +373,11 @@ export async function createWorld({
     const at = scroll - strip.y;
     const away = distance(progress, strip.beat);
     const passed = progress > stops[strip.beat];
-    const on = 1 - smooth(0.25, 0.6, away);
+    const on =
+      strip.beat === LAST
+        ? smooth(0.83, 0.855, progress) *
+          (tall ? 1 - smooth(0.9, 0.94, progress) : 1)
+        : 1 - smooth(0.4, 0.72, away);
     const arrived =
       progress >= stops[strip.beat] ? 1 : 1 - smooth(0.04, 0.34, away);
     const entry = strip.kind === "heading" ? 1.1 : 0.7;
@@ -372,12 +389,10 @@ export async function createWorld({
     }
     uniforms.uAt.value = at;
     uniforms.uLift.value = lift;
-    uniforms.uOn.value = strip.kind === "-" ? on * (1 - 0.7 * arrived) : on;
+    uniforms.uOn.value = strip.kind === "-" ? on * (1 - 0.38 * arrived) : on;
     uniforms.uTyped.value =
       strip.beat === 0 ? 1 : smooth(-half - 0.2, -half + entry, at);
-    face.visible =
-      Math.abs(at) < half + 1.5 &&
-      !(tall && (on === 0 || (strip.beat === LAST && progress > 0.9)));
+    face.visible = Math.abs(at) < half + 1.5 && !(tall && on === 0);
     if (shade) shade.visible = face.visible && lift > 0.01;
   };
 
@@ -387,7 +402,7 @@ export async function createWorld({
     const passed = progress > stops[2];
     const open = passed ? 1 : 1 - smooth(0.12, 0.5, away);
     const gone = passed ? smooth(0.35, 0.8, away) : 0;
-    const below = tall ? (beat.bottom - beat.top) / 2 + 1.25 : 1.72;
+    const below = tall ? (beat.bottom - beat.top) / 2 + 1.25 : 1.86;
     shotUniforms.uAt.value = scroll - (beat.middle + below);
     shotUniforms.uOpen.value = tall ? open * (1 - gone) : open;
     shotUniforms.uLift.value = mix(0.1, 1.15, open) * (1 - gone * 0.8);
@@ -403,6 +418,8 @@ export async function createWorld({
       Object.assign(size, { width, height, aspect: width / height });
       renderer.setPixelRatio(ratio);
       renderer.setSize(width, height, false);
+      const top = (height - 70) * ratio;
+      shared.uHeader.value.set(top, top + 20 * ratio);
       camera.aspect = size.aspect;
       camera.updateProjectionMatrix();
     },
@@ -412,7 +429,7 @@ export async function createWorld({
       drift: readonly [number, number],
       hand: { x: number; y: number },
     ) {
-      const end = smooth(0.8, 1, progress);
+      const end = smooth(POSTS, 1, progress);
       // How far back the camera has to be for 26 characters to fit across.
       const back = tall ? Math.max(6 / size.aspect, 11.4) / SPREAD : 0;
       const reach = tall ? back * SPREAD : 6;
@@ -430,6 +447,7 @@ export async function createWorld({
           [stops[1], rest(1)],
           [stops[2], rest(2)],
           [stops[3], rest(3)],
+          [POSTS, rest(LAST) + (tall ? 0 : 0.35)],
           [stops[4], firstRow + (tall ? 1.1 : 13)],
         ],
         progress,
@@ -437,8 +455,8 @@ export async function createWorld({
 
       shared.uHalf.value = half;
       shared.uScroll.value = scroll;
-      shared.uShow.value = smooth(0.82, 0.9, progress);
-      for (const mesh of posts) mesh.visible = progress > 0.82;
+      shared.uShow.value = smooth(0.83, 0.88, progress);
+      for (const mesh of posts) mesh.visible = progress > 0.83;
       for (const line of lines) updateLine(line, { progress, scroll, half });
       updateShot(progress, scroll);
 
@@ -455,6 +473,7 @@ export async function createWorld({
                 [0.42, [-0.1, 0.1, 1.08]],
                 [0.55, [-0.2, -0.08, 1]],
                 [0.8, [0.18, 0.12, 1]],
+                [POSTS, [-0.16, -0.1, 1]],
                 [1, [0.16, -0.62, 0.86]],
               ],
               progress,
@@ -469,6 +488,7 @@ export async function createWorld({
               [0.28, [0.1, 0, 0]],
               [0.55, [-0.25, 0, 0]],
               [0.8, [0.1, 0, 0]],
+              [POSTS, [-0.3, 0, 0]],
               [1, [0.4, 0.9, 0]],
             ],
             progress,
@@ -489,6 +509,7 @@ export async function createWorld({
               [0.55, [-4.8, -1.1, 10.9]],
               [0.68, [0, 1, 11.6]],
               [0.8, [3.9, 1.9, 10.1]],
+              [POSTS, [-3.6, -1.6, 10.8]],
               [1, [-9.2, -10.6, 8.6]],
             ],
             progress,
@@ -528,6 +549,8 @@ export async function createWorld({
     },
     dispose() {
       for (const item of disposables) item.dispose();
+      // Browsers only allow a few contexts, so give this one back right away.
+      if (!renderer.getContext().isContextLost()) renderer.forceContextLoss();
     },
   };
 }

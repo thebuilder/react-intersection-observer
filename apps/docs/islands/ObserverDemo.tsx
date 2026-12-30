@@ -55,7 +55,7 @@ function LiveObserverDemo() {
             <div className="example__choices">
               {thresholds.map((value) => (
                 <button
-                  aria-label={`Trigger when ${value === 0 ? "any part" : `${value * 100}%`} of the card is visible`}
+                  aria-label={`${value}: ${value === 0 ? "any part" : `${value * 100}%`} of the card is visible`}
                   aria-pressed={threshold === value}
                   key={value}
                   onClick={() => setThreshold(value)}
