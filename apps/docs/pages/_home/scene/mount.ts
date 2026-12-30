@@ -1,12 +1,15 @@
 import { observe } from "react-intersection-observer";
-import { clamp } from "./math";
+import type { Mode } from "../../../theme/palette";
+import { clamp, mix } from "./math";
 import { createPace } from "./pace";
 import { findPlace, restingAt, returnTo } from "./place";
 import { hasWebGL } from "./support";
-import type { Mode, Pictures, World } from "./world";
+import type { Stage, World } from "./world";
 
-/** Seconds without scrolling before the camera settles and drawing stops. */
-const SETTLE_AFTER = 1.5;
+/** Seconds without scrolling before the blocks hold still and drawing stops. */
+const SETTLE_AFTER = 4;
+/** Seconds for the page to scroll into the frame. */
+const INTRO = 1.5;
 /** Share of each beat's scroll distance during which the scene holds still. */
 const HOLD = 0.12;
 /** The most pixels to draw, whatever the size and density of the screen. */
@@ -15,13 +18,6 @@ const MOST_PIXELS = 3_000_000;
 const root = document.documentElement;
 const currentMode = (): Mode =>
   root.dataset.theme === "dark" ? "dark" : "light";
-
-const loadPicture = async (name: string) => {
-  const image = new Image();
-  image.src = `/landscapes/${name}.svg`;
-  await image.decode();
-  return image;
-};
 
 const idle = () =>
   new Promise<void>((resolve) => {
@@ -38,9 +34,8 @@ interface Mounted {
 }
 
 /**
- * Runs the scroll scene for `[data-story]`. The page works without it: until
- * the first frame is ready, and for good if WebGL fails, the headings and the
- * code are ordinary HTML.
+ * Runs the scroll scene for `[data-story]`. The words and the code are ordinary
+ * HTML that is there from the start. The scene only fills the space beside them.
  */
 export function mountStory(story: HTMLElement): Mounted {
   const abort = new AbortController();
@@ -49,14 +44,11 @@ export function mountStory(story: HTMLElement): Mounted {
   const copies = beats.map(
     (beat) => beat.querySelector<HTMLElement>("[data-copy]") ?? beat,
   );
-  const blocks = [...story.querySelectorAll<HTMLElement>("[data-copy] pre")];
   const holder = story.querySelector<HTMLElement>("[data-canvas]");
   if (!holder || beats.length === 0) return { dispose() {}, leave() {} };
 
   const reduced = matchMedia("(prefers-reduced-motion: reduce)");
   const hand = { x: 0, y: 0, toX: 0, toY: 0 };
-  let library: typeof import("./world") | undefined;
-  let pictures: Pictures | undefined;
   let world: World | undefined;
   /** The canvas in use, or the one being built. */
   let current: HTMLCanvasElement | undefined;
@@ -68,9 +60,9 @@ export function mountStory(story: HTMLElement): Mounted {
   let last = 0;
   let clock = 0;
   let quiet = 0;
-  let amplitude = 1;
   let shown = -1;
-  let lead = -1;
+  /** From an empty stage to the scene in full. */
+  let intro = 0;
   let dirty = true;
   let sized = false;
   let onScreen = false;
@@ -84,29 +76,51 @@ export function mountStory(story: HTMLElement): Mounted {
     );
 
   const toProgress = (at: number) => {
-    const stops = library?.stops ?? [0];
-    const beat = Math.min(stops.length - 2, Math.floor(at));
-    const along = clamp((at - beat - HOLD) / (1 - HOLD * 2));
-    return stops[beat] + (stops[beat + 1] - stops[beat]) * along;
+    const beat = Math.min(beats.length - 2, Math.floor(at));
+    return beat + clamp((at - beat - HOLD) / (1 - HOLD * 2));
+  };
+
+  /** The part of the canvas that no beat has words in. */
+  const findStage = (): Stage => {
+    const { clientWidth, clientHeight } = holder;
+    const header = 64;
+    story.style.removeProperty("--stage-end");
+    if (getComputedStyle(copies[0]).alignContent === "center") {
+      const right = Math.max(
+        ...copies.map((copy) => copy.offsetLeft + copy.offsetWidth),
+      );
+      return {
+        x: right,
+        y: header,
+        width: clientWidth - right,
+        height: clientHeight - header,
+      };
+    }
+    // Words stand on the bottom edge of the small viewport on a tall screen.
+    const top = Math.min(
+      ...copies.map((copy) =>
+        copy.firstElementChild instanceof HTMLElement
+          ? copy.firstElementChild.offsetTop
+          : clientHeight / 2,
+      ),
+    );
+    story.style.setProperty("--stage-end", `${top}px`);
+    return { x: 0, y: header, width: clientWidth, height: top - header };
   };
 
   const placeCopies = (at: number) => {
-    // The scene has begun to scroll away, and the header needs its own surface.
+    // The page below has come up to the header, which needs its own surface.
     story.toggleAttribute(
       "data-leaving",
-      story.getBoundingClientRect().bottom < innerHeight,
+      story.getBoundingClientRect().bottom < 72,
     );
     copies.forEach((copy, index) => {
-      // Gone before the next lines come up from below, and the last one only
-      // there once the posts have cleared its place.
-      const opacity =
-        index === copies.length - 1
-          ? clamp((at - index + (world?.tall ? 0.24 : 0.18)) / 0.12)
-          : clamp(
-              at > index
-                ? 1 - (at - index - 0.12) / 0.12
-                : 1 - (index - at - 0.2) / 0.16,
-            );
+      // Gone before the next words come up from below.
+      const opacity = clamp(
+        at > index && index < copies.length - 1
+          ? 1 - (at - index - 0.3) / 0.14
+          : 1 - (index - at - 0.16) / 0.16,
+      );
       copy.style.opacity = opacity.toFixed(3);
       copy.style.pointerEvents = opacity > 0.5 ? "" : "none";
     });
@@ -121,15 +135,23 @@ export function mountStory(story: HTMLElement): Mounted {
     sized = false;
   });
 
-  const draw = (now: number) => {
-    frame = 0;
-    if (!world || !library || !onScreen) return;
-    const delta = clamp((now - last) / 1000, 0, 0.1);
-    const running = last > 0;
-    last = now;
+  /** Numbers in the words that follow the scene. */
+  const outlets = [...story.querySelectorAll<HTMLElement>("[data-report]")];
+  const tell = (report: World["report"]) => {
+    for (const outlet of outlets) {
+      const value = String(
+        report[outlet.dataset.report as keyof typeof report],
+      );
+      if (outlet.textContent !== value) outlet.textContent = value;
+    }
+  };
+
+  /** Brings the canvas in line with the page around it, if that has changed. */
+  const prepare = (world: World) => {
     if (!sized) {
       // Resizing clears the canvas, so it is only done right before drawing.
-      world.resize(holder.clientWidth, holder.clientHeight, ratio(pace.scale));
+      const { clientWidth, clientHeight } = holder;
+      world.resize(clientWidth, clientHeight, ratio(pace.scale), findStage());
       sized = true;
       dirty = true;
     }
@@ -138,48 +160,60 @@ export function mountStory(story: HTMLElement): Mounted {
       world.setMode(painted);
       dirty = true;
     }
+  };
+
+  /** Turns the look towards the pointer. Returns whether it is still turning. */
+  const follow = (delta: number) => {
+    const share = Math.min(1, delta * 4);
+    hand.x += (hand.toX - hand.x) * share;
+    hand.y += (hand.toY - hand.y) * share;
+    return Math.abs(hand.toX - hand.x) + Math.abs(hand.toY - hand.y) > 0.01;
+  };
+
+  /** Moves everything on towards where the reader is. Returns the new place. */
+  const advance = (at: number, delta: number, still: boolean) => {
+    const to = still ? Math.round(at) : toProgress(at);
+    const share = shown < 0 || still ? 1 : 1 - Math.exp(-delta * 9);
+    const next = mix(Math.max(shown, 0), to, share);
+    intro = still || at > 0.5 ? 1 : Math.min(1, intro + delta / INTRO);
+    const turning = follow(delta);
+    const moving = Math.abs(to - next) > 0.0002 || turning || intro < 1;
+    quiet = moving ? 0 : quiet + delta;
+    return next;
+  };
+
+  const show = (world: World, at: number, delta: number, still: boolean) => {
+    const busy = world.render({
+      at,
+      intro,
+      clock,
+      delta,
+      look: still ? { x: 0, y: 0 } : hand,
+      still,
+      lively: !still && quiet < SETTLE_AFTER - 0.5,
+    });
+    if (busy) quiet = Math.min(quiet, SETTLE_AFTER - 1);
+    shown = at;
+    dirty = false;
+    tell(world.report);
+  };
+
+  const draw = (now: number) => {
+    frame = 0;
+    if (!world || !onScreen) return;
+    const delta = clamp((now - last) / 1000, 0, 0.1);
+    const running = last > 0;
+    prepare(world);
     const at = position();
     placeCopies(at);
-
     const still = reduced.matches || pace.stopped;
-    const to = still ? library.standingAt(at) : toProgress(at);
-    const follow = shown < 0 || still ? 1 : 1 - Math.exp(-delta * 9);
-    const next = shown < 0 ? to : shown + (to - shown) * follow;
-    const moving = Math.abs(to - next) > 0.00005;
-
-    quiet = moving ? 0 : quiet + delta;
-    const settled = quiet > SETTLE_AFTER;
-    amplitude +=
-      ((settled ? 0 : 1) - amplitude) * Math.min(1, delta * (settled ? 3 : 1));
-    const reaching =
-      Math.abs(hand.toX - hand.x) + Math.abs(hand.toY - hand.y) > 0.01;
-    const alive = !still && (!settled || amplitude > 0.01 || reaching);
+    const next = advance(at, delta, still);
+    const alive = !still && quiet < SETTLE_AFTER;
     if (alive) clock += delta;
-
-    hand.x += (hand.toX - hand.x) * Math.min(1, delta * 4);
-    hand.y += (hand.toY - hand.y) * Math.min(1, delta * 4);
-    const lean = still ? { x: 0, y: 0 } : hand;
-    const drift = still
-      ? ([0.12, 0.07] as const)
-      : ([
-          Math.sin(clock * 0.23) * 0.16 * amplitude,
-          Math.cos(clock * 0.19) * 0.1 * amplitude,
-        ] as const);
-
-    if (alive || moving || dirty || next !== shown) {
-      world.render(next, drift, lean);
-      shown = next;
-      dirty = false;
-      if (innerWidth >= 768 && Math.abs(world.lead - lead) > 0.5) {
-        lead = world.lead;
-        const left = beats[0].getBoundingClientRect().left;
-        const shift = `${clamp(lead - left, 20, 160).toFixed(1)}px`;
-        for (const copy of copies) copy.style.setProperty("--lead", shift);
-      }
-      if (running && alive) pace.add(delta);
-    }
-    if (alive || moving || !sized) frame = requestAnimationFrame(draw);
-    else last = 0;
+    if (alive || dirty || next !== shown) show(world, next, delta, still);
+    if (alive && running) pace.add(delta);
+    last = alive ? now : 0;
+    if (alive || !sized) frame = requestAnimationFrame(draw);
   };
 
   const wake = () => {
@@ -208,7 +242,6 @@ export function mountStory(story: HTMLElement): Mounted {
     delete story.dataset.scene;
     story.removeAttribute("data-leaving");
     for (const copy of copies) copy.removeAttribute("style");
-    for (const block of blocks) block.tabIndex = 0;
     if (place) returnTo(place);
   };
   /** The same, without trying again when the window changes. */
@@ -253,30 +286,13 @@ export function mountStory(story: HTMLElement): Mounted {
       { signal },
     );
     try {
-      // Only the web font. The list goes on to fonts that may not be installed,
-      // and loading one of those fails.
-      const [family] = getComputedStyle(root)
-        .getPropertyValue("--blume-font-mono")
-        .split(",");
-      const [module, coast, alps, dunes, forest] = await Promise.all([
-        library ?? import("./world"),
-        ...(pictures
-          ? [pictures.coast, pictures.alps, pictures.dunes, pictures.forest]
-          : ["coast", "alps", "dunes", "forest"].map(loadPicture)),
-        document.fonts.load(`500 20px ${family}`),
-        document.fonts.load(`700 20px ${family}`),
-      ]);
-      library = module;
-      pictures ??= { coast, alps, dunes, forest } as Pictures;
+      const { createWorld } = await import("./world");
       if (signal.aborted || !onScreen) return;
 
       const mode = currentMode();
-      const next = await module.createWorld({
+      const next = await createWorld({
         canvas,
-        font: `${family}, monospace`,
         mode,
-        pictures,
-        tall: module.isTall(holder.clientWidth, holder.clientHeight),
       });
       if (current !== canvas) {
         next.dispose();
@@ -309,14 +325,10 @@ export function mountStory(story: HTMLElement): Mounted {
   };
 
   const fit = () => {
-    if (!world || !library || !onScreen) return;
-    const { clientWidth, clientHeight } = holder;
+    if (!world || !onScreen) return;
     if (crowded()) {
       leave();
       return;
-    }
-    if (library.isTall(clientWidth, clientHeight) !== world.tall) {
-      void build();
     }
     sized = false;
     drawNow();
@@ -334,6 +346,20 @@ export function mountStory(story: HTMLElement): Mounted {
       if (event.pointerType !== "mouse" || reduced.matches) return;
       hand.toX = (event.clientX / innerWidth) * 2 - 1;
       hand.toY = 1 - (event.clientY / innerHeight) * 2;
+      wake();
+    },
+    { passive: true, signal },
+  );
+  // They don't mind being poked.
+  addEventListener(
+    "pointerdown",
+    ({ clientX, clientY, target }) => {
+      if (!world || reduced.matches) return;
+      if (target instanceof Element && target.closest("a, button, pre, header"))
+        return;
+      const { left, top } = holder.getBoundingClientRect();
+      if (!world.poke(clientX - left, clientY - top)) return;
+      quiet = 0;
       wake();
     },
     { passive: true, signal },
@@ -378,7 +404,6 @@ export function mountStory(story: HTMLElement): Mounted {
     drop();
   }
 
-  for (const block of blocks) block.removeAttribute("tabindex");
   if (crowded()) leave();
   else if (!hasWebGL()) giveUp();
   return { dispose, leave };

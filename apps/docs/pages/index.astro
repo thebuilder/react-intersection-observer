@@ -22,9 +22,11 @@ const { config } = data;
   siteUrl={config.site}
   ogEnabled={config.og?.enabled}
   ogImage="/og-home.png"
-  ogImageAlt="Know when an element meets the viewport. const { ref, inView } = useInView();"
+  ogImageAlt="Know when an element meets the viewport. A smiling block in the frame of a viewport, with sleeping blocks below it."
   ogImageSize={{ height: 630, width: 1200 }}
   page={{
+    // Blume shows the docs in the phone menu for the tab that has this route.
+    route: "/",
     title: "React Intersection Observer: know when an element meets the viewport",
     description: config.description,
   }}

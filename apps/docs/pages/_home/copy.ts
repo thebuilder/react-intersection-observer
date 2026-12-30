@@ -1,40 +1,52 @@
-import { wide } from "./scene/file";
-
 export const REPOSITORY =
   "https://github.com/thebuilder/react-intersection-observer";
 export const INSTALL = "npm i react-intersection-observer";
+export const AGENT_PROMPT =
+  "Use react-intersection-observer in this project. Install its skill with `npx skills add thebuilder/react-intersection-observer`, read it, then ask me which elements should react to coming into view.";
 
-const words = [
+/** The five beats of the scroll story. */
+export const beats = [
   {
     title: "Know when an element meets the viewport",
     text: "React hooks and a component for the Intersection Observer API. Typed, and under 1.4 kB each.",
   },
   {
-    title: "Scroll it in, and it turns true",
-    text: "Put `ref` on an element. With a threshold of 0.5, `inView` is true while at least half of it is visible, and false otherwise.",
+    title: "Asleep until it shows",
+    text: "With a threshold of 0.5, `inView` turns true once half of the element is in view, and false when it leaves.",
+    code: `const { ref, inView } = useInView({
+  threshold: 0.5,
+});
+
+<p ref={ref}>{inView ? "Hi!" : "Zzz"}</p>`,
   },
   {
-    title: "Start before it shows",
-    text: "Grow the viewport with `rootMargin`, and an image loads before someone scrolls to it. `triggerOnce` keeps it there.",
+    title: "Wake it up early",
+    text: "`rootMargin` makes the viewport larger, so an image can load before anyone scrolls to it. `triggerOnce` keeps it awake.",
+    code: `<InView rootMargin="200px" triggerOnce>
+  {({ ref, inView }) => (
+    <figure ref={ref}>
+      {inView && <img src={src} />}
+    </figure>
+  )}
+</InView>`,
   },
   {
-    title: "Do something without a render",
-    text: "Record an impression or prefetch a page. `useOnInView` calls your function and leaves React state alone.",
+    title: "Count it, without a render",
+    text: "`useOnInView` calls your function and leaves React state alone. Use it for impressions, or to prefetch a page.",
+    code: `const ref = useOnInView((inView) => {
+  if (inView) record(id);
+}, { triggerOnce: true });`,
+    report: "`record(id)` called {recorded} times",
   },
   {
     title: "Thousands of elements, one observer",
-    text: "Call `useInView` in every `Post`. Posts with the same options share a single `IntersectionObserver`, so long pages stay cheap.",
+    text: "Elements with the same options share a single `IntersectionObserver`, so long pages stay cheap.",
+    code: `{posts.map((post) => (
+  <Post key={post.id} {...post} />
+))}`,
+    report: "{total} elements here, {inView} in view",
   },
 ];
-
-/** The five beats of the scroll story, with the code that the scene prints. */
-export const beats = words.map((beat, index) => ({
-  ...beat,
-  code: wide[index]
-    .filter((line) => typeof line !== "string")
-    .map((line) => line.map(([, text]) => text).join(""))
-    .join("\n"),
-}));
 
 export const ways = [
   {

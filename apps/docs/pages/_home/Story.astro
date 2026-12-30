@@ -23,18 +23,31 @@ import Words from "./Words.astro";
     <div class="story__canvas" data-canvas></div>
   </div>
   {
-    beats.map(({ title, text, code }, index) => {
+    beats.map(({ title, text, code, report }, index) => {
       const Heading = index === 0 ? "h1" : "h2";
       return (
         <section class="story__beat" data-beat>
           <div class="story__copy" data-copy>
             <Heading>{title}</Heading>
-            <div class="story__code">
-              <Code code={code} />
-            </div>
             <p>
               <Words text={text} />
             </p>
+            {code && (
+              <div class="story__code">
+                <Code code={code} />
+              </div>
+            )}
+            {report && (
+              <p aria-hidden="true" class="story__report">
+                {report.split(/(\{\w+\})/).map((part) =>
+                  part.startsWith("{") ? (
+                    <b data-report={part.slice(1, -1)}>0</b>
+                  ) : (
+                    <Words text={part} />
+                  ),
+                )}
+              </p>
+            )}
             {index === 0 && (
               <div class="story__start">
                 <Install />

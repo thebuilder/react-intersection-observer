@@ -13,6 +13,8 @@
     "packages/react-intersection-observer/fixtures/react-compat/rsbuild.config.mjs"
   ],
   "ignoreDependencies": [
+    "@fontsource-variable/familjen-grotesk",
+    "@fontsource-variable/red-hat-mono",
     "@rsbuild/core",
     "@rsbuild/plugin-react",
     "@size-limit/preset-small-lib",
@@ -106,6 +108,11 @@
         "functions": ["RecipeDemo", "DemoStatus"],
         "maxCrap": 31,
         "reason": "These small recipe-dispatch and status renderers are exercised in the documentation site rather than a unit-test harness; retain their estimated CRAP scores without relaxing the file globally."
+      },
+      {
+        "files": ["apps/docs/pages/_home/**"],
+        "maxCrap": 241,
+        "reason": "The landing page's scroll scene draws to WebGL and has no unit-test harness; retain the default structural complexity limits while allowing its estimated CRAP scores."
       }
     ],
     "suggestInlineSuppression": false

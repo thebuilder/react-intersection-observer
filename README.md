@@ -1,5 +1,5 @@
 <h1>
-  <img src="apps/docs/public/logo-horizontal.svg" alt="React Intersection Observer" width="290" />
+  <img src="apps/docs/public/logo-horizontal.svg" alt="React Intersection Observer" width="243" />
 </h1>
 
 [![Version Badge](https://img.shields.io/npm/v/react-intersection-observer.svg)](https://npmjs.org/package/react-intersection-observer)
@@ -34,6 +34,14 @@ animations, lazy loading, impression tracking, and infinite scroll. It ships
 
 ```sh
 npm install react-intersection-observer --save
+```
+
+## Use it with an agent
+
+Install the [agent skill](https://agentskills.io) to teach a coding agent which API to pick, the options, and how to test them:
+
+```sh
+npx skills add thebuilder/react-intersection-observer
 ```
 
 ## Usage

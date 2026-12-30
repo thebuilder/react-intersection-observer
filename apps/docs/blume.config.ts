@@ -4,6 +4,7 @@ import { custom, filesystem } from "blume/sources";
 
 import { githubReleaseChangelogSource } from "./sources/github-releases";
 import { codeThemes } from "./theme/code";
+import { landingDrawer } from "./theme/landing-drawer";
 import { palettes } from "./theme/palette";
 
 const { dark, light } = palettes;
@@ -27,6 +28,7 @@ export default defineConfig({
     text: "",
   },
   analytics: [vercel()],
+  integrations: [landingDrawer()],
   github: {
     owner: "thebuilder",
     repo: "react-intersection-observer",
@@ -84,5 +86,7 @@ export default defineConfig({
   },
   agents: {
     llmsTxt: true,
+    // The same files `npx skills add thebuilder/react-intersection-observer` installs.
+    skills: "../../skills",
   },
 });
