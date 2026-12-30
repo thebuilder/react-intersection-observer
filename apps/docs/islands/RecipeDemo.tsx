@@ -66,7 +66,7 @@ function RevealDemo() {
       status={
         inView
           ? "The section has been revealed"
-          : "The section has not been seen"
+          : "The section has not been revealed yet"
       }
       title="Reveal a section as it arrives"
     >

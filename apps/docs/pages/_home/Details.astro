@@ -64,7 +64,7 @@ import Start from "./Start.astro";
         The test utilities replace the observer, so your test decides.
       </p>
       <p>
-        They set themselves up in Jest, and in Vitest with <code>globals</code> on.
+        Import them and they set themselves up, in Jest and in Vitest with <code>globals</code> on.
         Without globals, <a href="/testing/mocking-intersections#manual-setup-without-globals">set up the mock yourself</a>.
       </p>
       <p>
@@ -97,7 +97,7 @@ import Start from "./Start.astro";
       <div>
         <dt>Uses the browser's observer</dt>
         <dd>
-          Every current browser has <code>IntersectionObserver</code>. For ones that don't,
+          Every current browser has <code>IntersectionObserver</code>. For older ones,{" "}
           <a href="/guides/ssr#fallback-for-unsupported-clients">set a fallback</a>.
         </dd>
       </div>

@@ -7,11 +7,11 @@ export const INSTALL = "npm i react-intersection-observer";
 const words = [
   {
     title: "Know when an element meets the viewport",
-    text: "React hooks and a component for the Intersection Observer API. Typed, and under 1.4 kB for the one you import.",
+    text: "React hooks and a component for the Intersection Observer API. Typed, and under 1.4 kB each.",
   },
   {
     title: "Scroll it in, and it turns true",
-    text: "Put `ref` on an element. With a threshold of 0.5, `inView` is true while at least half of it is visible, and false again when it leaves.",
+    text: "Put `ref` on an element. With a threshold of 0.5, `inView` is true while at least half of it is visible, and false otherwise.",
   },
   {
     title: "Start before it shows",
@@ -23,7 +23,7 @@ const words = [
   },
   {
     title: "Thousands of elements, one observer",
-    text: "Call `useInView` in every `Post`. Those with the same options share a single `IntersectionObserver`, so long pages stay cheap.",
+    text: "Call `useInView` in every `Post`. Posts with the same options share a single `IntersectionObserver`, so long pages stay cheap.",
   },
 ];
 
@@ -70,7 +70,7 @@ export const uses = [
   {
     href: "/guides/recipes#lazy-image-loading",
     title: "Lazy-load images",
-    text: "Leave them out until they are about to be seen.",
+    text: "When the browser's own lazy loading isn't enough.",
   },
   {
     href: "/guides/recipes#scroll-triggered-animation",

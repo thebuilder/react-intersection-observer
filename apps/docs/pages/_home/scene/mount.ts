@@ -1,5 +1,7 @@
 import { observe } from "react-intersection-observer";
 import { clamp } from "./math";
+import { createPace } from "./pace";
+import { findPlace, restingAt, returnTo } from "./place";
 import { hasWebGL } from "./support";
 import type { Mode, Pictures, World } from "./world";
 
@@ -9,9 +11,6 @@ const SETTLE_AFTER = 1.5;
 const HOLD = 0.12;
 /** The most pixels to draw, whatever the size and density of the screen. */
 const MOST_PIXELS = 3_000_000;
-/** Seconds per frame above which fewer pixels are tried, and motion is dropped. */
-const LONG_FRAME = 0.024;
-const TOO_LONG = 1 / 24;
 
 const root = document.documentElement;
 const currentMode = (): Mode =>
@@ -31,12 +30,19 @@ const idle = () =>
     } else setTimeout(resolve, 200);
   });
 
+interface Mounted {
+  /** Stops everything, for when the page is going away. */
+  dispose(): void;
+  /** Stops, and leaves the plain page. */
+  leave(): void;
+}
+
 /**
  * Runs the scroll scene for `[data-story]`. The page works without it: until
  * the first frame is ready, and for good if WebGL fails, the headings and the
  * code are ordinary HTML.
  */
-export function mountStory(story: HTMLElement) {
+export function mountStory(story: HTMLElement): Mounted {
   const abort = new AbortController();
   const { signal } = abort;
   const beats = [...story.querySelectorAll<HTMLElement>("[data-beat]")];
@@ -45,7 +51,7 @@ export function mountStory(story: HTMLElement) {
   );
   const blocks = [...story.querySelectorAll<HTMLElement>("[data-copy] pre")];
   const holder = story.querySelector<HTMLElement>("[data-canvas]");
-  if (!holder || beats.length === 0) return () => {};
+  if (!holder || beats.length === 0) return { dispose() {}, leave() {} };
 
   const reduced = matchMedia("(prefers-reduced-motion: reduce)");
   const hand = { x: 0, y: 0, toX: 0, toY: 0 };
@@ -57,6 +63,7 @@ export function mountStory(story: HTMLElement) {
   let painted: Mode = "dark";
   let building = false;
   let losses = 0;
+  let lostAt = 0;
   let frame = 0;
   let last = 0;
   let clock = 0;
@@ -105,51 +112,14 @@ export function mountStory(story: HTMLElement) {
     });
   };
 
-  /*
-   * Draws fewer pixels when frames run long. If that doesn't help, something
-   * else sets the rate, such as a phone saving power, so the pixels come back.
-   */
-  const pace = {
-    capped: false,
-    frames: [] as number[],
-    scale: 1,
-    slow: 0,
-    stopped: false,
-    tried: 0,
-    /** The first second is the page still loading. */
-    wait: 1,
+  const ratio = (scale: number) => {
+    const pixels = holder.clientWidth * holder.clientHeight;
+    const best = Math.min(devicePixelRatio, 2, Math.sqrt(MOST_PIXELS / pixels));
+    return Math.max(Math.min(best, 1), best * scale);
   };
-  const setScale = (scale: number) => {
-    pace.scale = scale;
+  const pace = createPace(ratio, () => {
     sized = false;
-  };
-  const keepPace = (delta: number) => {
-    if (pace.wait > 0) {
-      pace.wait -= delta;
-      return;
-    }
-    pace.frames.push(delta);
-    if (pace.frames.length < 20) return;
-    const median = pace.frames.sort((a, b) => a - b)[10];
-    pace.frames = [];
-    if (pace.tried && median > pace.tried * 0.85) {
-      pace.capped = true;
-      setScale(1);
-    } else if (median > LONG_FRAME && !pace.capped && pace.scale > 0.5) {
-      pace.tried = median;
-      setScale(pace.scale - 0.25);
-      return;
-    }
-    pace.tried = 0;
-    pace.slow = median > TOO_LONG ? pace.slow + 1 : 0;
-    pace.stopped = pace.slow > 1;
-  };
-
-  const ratio = (width: number, height: number) => {
-    const most = Math.sqrt(MOST_PIXELS / (width * height));
-    const best = Math.min(devicePixelRatio, 2, most);
-    return Math.max(Math.min(best, 1), best * pace.scale);
-  };
+  });
 
   const draw = (now: number) => {
     frame = 0;
@@ -159,8 +129,7 @@ export function mountStory(story: HTMLElement) {
     last = now;
     if (!sized) {
       // Resizing clears the canvas, so it is only done right before drawing.
-      const { clientWidth, clientHeight } = holder;
-      world.resize(clientWidth, clientHeight, ratio(clientWidth, clientHeight));
+      world.resize(holder.clientWidth, holder.clientHeight, ratio(pace.scale));
       sized = true;
       dirty = true;
     }
@@ -207,7 +176,7 @@ export function mountStory(story: HTMLElement) {
         const shift = `${clamp(lead - left, 20, 160).toFixed(1)}px`;
         for (const copy of copies) copy.style.setProperty("--lead", shift);
       }
-      if (running && alive) keepPace(delta);
+      if (running && alive) pace.add(delta);
     }
     if (alive || moving || !sized) frame = requestAnimationFrame(draw);
     else last = 0;
@@ -232,25 +201,36 @@ export function mountStory(story: HTMLElement) {
   };
 
   /** Goes back to the plain page, and keeps the reader's place in it. */
-  const giveUp = () => {
+  const leave = () => {
     if (signal.aborted) return;
-    const at = position();
-    const after = document.querySelector(".details");
-    const before = after?.getBoundingClientRect().top ?? 0;
-    const past = before < innerHeight / 2;
+    const place = findPlace();
     dispose();
     delete story.dataset.scene;
     story.removeAttribute("data-leaving");
     for (const copy of copies) copy.removeAttribute("style");
     for (const block of blocks) block.tabIndex = 0;
-    if (after && past) {
-      scrollBy({
-        top: after.getBoundingClientRect().top - before,
-        behavior: "instant",
-      });
-    } else if (at > 0.5) {
-      copies[Math.round(at)].scrollIntoView({ behavior: "instant" });
+    if (place) returnTo(place);
+  };
+  /** The same, without trying again when the window changes. */
+  const giveUp = () => {
+    story.dataset.sceneFailed = "";
+    leave();
+  };
+  /** Text set much larger than usual needs the space that the code takes. */
+  const crowded = () =>
+    copies.some((copy) => copy.offsetHeight > holder.clientHeight + 1);
+
+  /** Phones take contexts back from pages in the background. */
+  const startOver = () => {
+    if (performance.now() - lostAt > 60_000) losses = 0;
+    lostAt = performance.now();
+    if (++losses > 2) {
+      giveUp();
+      return;
     }
+    story.dataset.scene = "loading";
+    drop();
+    void build();
   };
 
   const build = async () => {
@@ -262,26 +242,13 @@ export function mountStory(story: HTMLElement) {
       });
       return;
     }
-    if (!library && !hasWebGL()) {
-      giveUp();
-      return;
-    }
     building = true;
     const canvas = document.createElement("canvas");
     current = canvas;
     canvas.addEventListener(
       "webglcontextlost",
       () => {
-        if (current !== canvas) return;
-        // Phones take contexts back from pages in the background. Start again,
-        // unless it keeps happening.
-        if (++losses > 2) {
-          giveUp();
-          return;
-        }
-        story.dataset.scene = "loading";
-        drop();
-        void build();
+        if (current === canvas) startOver();
       },
       { signal },
     );
@@ -319,15 +286,16 @@ export function mountStory(story: HTMLElement) {
       world = next;
       painted = mode;
       holder.replaceChildren(canvas);
-      for (const block of blocks) block.removeAttribute("tabindex");
       shown = -1;
       last = 0;
       sized = false;
-      pace.wait = 1;
+      pace.reset();
       drawNow();
       story.dataset.scene = "on";
     } catch (error) {
-      if (current === canvas) {
+      if (current !== canvas) return;
+      if (canvas.getContext("webgl2")?.isContextLost()) startOver();
+      else {
         console.warn("The scroll scene could not start:", error);
         giveUp();
       }
@@ -343,9 +311,8 @@ export function mountStory(story: HTMLElement) {
   const fit = () => {
     if (!world || !library || !onScreen) return;
     const { clientWidth, clientHeight } = holder;
-    // Text set much larger than usual needs the space that the code takes.
-    if (copies.some((copy) => copy.offsetHeight > clientHeight + 1)) {
-      giveUp();
+    if (crowded()) {
+      leave();
       return;
     }
     if (library.isTall(clientWidth, clientHeight) !== world.tall) {
@@ -379,7 +346,6 @@ export function mountStory(story: HTMLElement) {
     },
     { signal },
   );
-  story.addEventListener("story:leave", giveUp, { signal });
   // Tabbing to a link brings its beat to rest, so it is never out of sight.
   story.addEventListener(
     "focusin",
@@ -388,11 +354,7 @@ export function mountStory(story: HTMLElement) {
         return;
       const index = copies.findIndex((copy) => copy.contains(target));
       if (index < 0 || Math.abs(position() - index) < 0.1) return;
-      const top = scrollY + story.getBoundingClientRect().top;
-      scrollTo({
-        top: top + index * beats[0].offsetHeight,
-        behavior: "instant",
-      });
+      scrollTo({ top: restingAt(story, index), behavior: "instant" });
     },
     { signal },
   );
@@ -403,6 +365,7 @@ export function mountStory(story: HTMLElement) {
     story.toggleAttribute("data-covered", !inView);
     if (!inView) return;
     last = 0;
+    pace.reset();
     if (world) fit();
     else void idle().then(build);
   });
@@ -414,5 +377,9 @@ export function mountStory(story: HTMLElement) {
     unobserve();
     drop();
   }
-  return dispose;
+
+  for (const block of blocks) block.removeAttribute("tabindex");
+  if (crowded()) leave();
+  else if (!hasWebGL()) giveUp();
+  return { dispose, leave };
 }

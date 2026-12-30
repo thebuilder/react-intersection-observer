@@ -51,18 +51,49 @@ import Words from "./Words.astro";
 
 <script>
   import { mountStory } from "./scene/mount";
+  import { findPlace, type Place, returnTo } from "./scene/place";
   import { canPlay, SCENE_QUERY } from "./scene/support";
 
   const find = (page: Document) =>
     page.querySelector<HTMLElement>("[data-story]");
-  let dispose = () => {};
+  let mounted: ReturnType<typeof mountStory> | undefined;
+  let place: Place | undefined;
+  let shape = "";
+  let settling = 0;
+
+  /** Changes when the page is laid out anew, but not with a phone's toolbars. */
+  const measure = (story: HTMLElement) =>
+    `${Boolean(story.dataset.scene)} ${story.querySelector<HTMLElement>("[data-beat]")?.offsetHeight}`;
+
   const start = () => {
     const story = find(document);
-    if (story?.dataset.scene) dispose = mountStory(story);
+    if (!story) return;
+    if (story.dataset.scene) mounted = mountStory(story);
+    shape = measure(story);
+    place = findPlace();
   };
   const stop = () => {
-    dispose();
-    dispose = () => {};
+    clearTimeout(settling);
+    mounted?.dispose();
+    mounted = undefined;
+  };
+
+  /**
+   * Zooming in far enough swaps the scene for the plain page, and back. Either
+   * way, and when a phone turns, the reader stays with what they were reading.
+   */
+  const review = () => {
+    const story = find(document);
+    if (!story) return;
+    const on = Boolean(story.dataset.scene);
+    if (on && !canPlay()) mounted?.leave();
+    else if (!on && canPlay() && story.dataset.sceneFailed === undefined) {
+      story.dataset.scene = "loading";
+      mounted = mountStory(story);
+    }
+    const next = measure(story);
+    if (next !== shape && place) returnTo(place);
+    shape = next;
   };
 
   document.addEventListener("astro:page-load", start);
@@ -73,13 +104,21 @@ import Words from "./Words.astro";
     const story = find(event.newDocument);
     if (story && canPlay()) story.dataset.scene = "loading";
   });
-  // Zooming in far enough swaps the scene for the plain page, and back.
-  matchMedia(SCENE_QUERY).addEventListener("change", () => {
-    const story = find(document);
-    if (!story || !canPlay() === !story.dataset.scene) return;
-    if (canPlay()) {
-      story.dataset.scene = "loading";
-      start();
-    } else story.dispatchEvent(new Event("story:leave"));
+  matchMedia(SCENE_QUERY).addEventListener("change", review);
+  addEventListener("resize", () => {
+    clearTimeout(settling);
+    settling = window.setTimeout(review, 150);
   });
+  let resting = 0;
+  addEventListener(
+    "scroll",
+    () => {
+      clearTimeout(resting);
+      resting = window.setTimeout(() => {
+        const story = find(document);
+        if (story && measure(story) === shape) place = findPlace();
+      }, 100);
+    },
+    { passive: true },
+  );
 </script>

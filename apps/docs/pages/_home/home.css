@@ -256,7 +256,7 @@
 @media (width >= 48rem) and (aspect-ratio > 9 / 10) {
   /* Clear of the wall of posts, which starts at two fifths of the width. */
   .story[data-scene] .story__beat:last-child .story__copy {
-    width: min(36vw, 33.75rem);
+    width: min(34vw, 33.75rem);
   }
 
   .story[data-scene] .story__beat:first-of-type .story__copy {
@@ -303,8 +303,19 @@
     width: 17rem;
   }
 
-  .story[data-scene="on"] .story__beat:not(:last-child) :is(h1, h2) {
+  .story[data-scene] .story__beat:last-child .story__copy {
+    font-size: 1rem;
+    gap: 0.75rem;
+    padding-block: 4rem 1rem;
+  }
+
+  /* Where the scene will print them. */
+  .story[data-scene] .story__beat:not(:last-child) :is(h1, h2) {
+    margin-right: 2rem;
     position: absolute;
+    right: 100%;
+    top: 5rem;
+    width: 45vw;
   }
 
   .story[data-scene] :is(h1, h2) {
