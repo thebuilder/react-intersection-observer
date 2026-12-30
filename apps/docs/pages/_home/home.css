@@ -6,9 +6,15 @@
 .details {
   --home-side: clamp(1.25rem, 4vw, 3.5rem);
   --home-line: color-mix(in srgb, var(--color-foreground) 18%, transparent);
+  /* What the code themes give a call, as in palette.ts. */
+  --home-call: #5a43bd;
   color: var(--color-foreground);
   font-size: 1rem;
   line-height: 1.5;
+}
+
+[data-theme="dark"] :is(.story, .details) {
+  --home-call: #7fe6ec;
 }
 
 .story :is(h1, h2),
@@ -29,20 +35,22 @@
 
 .story p code,
 .details :is(p, dd) code {
-  color: var(--color-foreground);
+  color: var(--home-call);
   font-family: var(--blume-font-mono);
   font-size: 0.92em;
   font-weight: 500;
 }
 
 .home-code pre {
-  background: none;
+  background: var(--blume-code-background);
+  border-radius: 0.25rem;
   font-family: var(--blume-font-mono);
   font-size: clamp(0.775rem, 1.15vw, 1rem);
   font-weight: 500;
   line-height: 1.7;
   margin: 0;
   overflow-x: auto;
+  padding: clamp(0.75rem, 1.4vw, 1.25rem) clamp(0.75rem, 1.7vw, 1.5rem);
   tab-size: 2;
 }
 
@@ -274,6 +282,17 @@
     gap: 1.5rem;
     width: min(42vw, 38rem);
   }
+
+  /* No wider than the code, or it would cover the scene. */
+  .story[data-scene] .story__code {
+    justify-self: start;
+    max-width: 100%;
+  }
+
+  /* The crowd reaches further towards the words than the rest. */
+  .story[data-scene] .story__beat:last-of-type p {
+    max-width: min(28em, 31vw);
+  }
 }
 
 @media (width < 48rem) {
@@ -299,6 +318,7 @@
   .story[data-scene] .home-code pre {
     font-size: 0.7rem;
     line-height: 1.5;
+    padding: 0.5rem 0.75rem;
   }
 
   .story[data-scene] .story__report {

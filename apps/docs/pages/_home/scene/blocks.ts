@@ -22,6 +22,10 @@ import {
 } from "./page";
 
 const DEPTH = 0.72;
+/** Of the edges. The face is flat up to there. */
+const ROUND = 0.16;
+/** Half an open eye. */
+const EYE = { x: 0.09, y: 0.17 };
 
 export interface Life {
   clock: number;
@@ -88,7 +92,7 @@ export const createBlocks = ({ crowd, keep }: Kit) => {
     WIDTHS.map((width) => [
       width as number,
       crowd(
-        keep(new RoundedBoxGeometry(width, HEIGHT, DEPTH, 4, 0.2)),
+        keep(new RoundedBoxGeometry(width, HEIGHT, DEPTH, 4, ROUND)),
         skin,
         blocks.filter((block) => block.width === width).length,
       ),
@@ -141,29 +145,32 @@ export const createBlocks = ({ crowd, keep }: Kit) => {
     const blinks =
       lively && awake > 0.9 && (clock * 0.32 + Math.abs(odd) * 7) % 1 < 0.035;
     const open = blinks ? 0.1 : awake;
-    const gap = block.width > 1.2 ? 0.3 : 0.23;
-    const y = face.y + 0.14 + look.y * 0.07 * awake;
+    // They stay on the flat part of the face, or they would hang in the air.
+    const flat = block.width / 2 - ROUND - EYE.x;
+    const gap = Math.min(0.3, flat - 0.06);
+    const glance = Math.min(0.12, flat - gap) * look.x * awake;
+    const y = face.y + (0.14 + look.y * 0.07 * awake) * size;
     [-gap, gap].forEach((side, eye) => {
-      const x = face.x + side + look.x * 0.12 * awake;
+      const x = face.x + (side + glance) * size;
       const at = index * 2 + eye;
       put(
         eyes,
         at,
         [x, y, face.z],
-        awake > 0.3 ? [0.095 * size, 0.17 * open * size, 0.02] : HIDDEN,
+        awake > 0.3 ? [EYE.x * size, EYE.y * open * size, 0.006] : HIDDEN,
       );
       put(
         glints,
         at,
-        [x + 0.03, y + 0.065, face.z + 0.018],
-        open > 0.5 && size ? [0.03, 0.04, 0.008] : HIDDEN,
+        [x + 0.028 * size, y + 0.065 * size, face.z + 0.006],
+        open > 0.5 ? [0.03 * size, 0.04 * size, 0.004] : HIDDEN,
       );
       const shut = awake > 0.3 ? 0 : 0.115 * size;
       put(
         bows,
         index * 3 + eye,
         [x, y, face.z],
-        [shut, shut * 0.7, shut * 0.5],
+        [shut, shut * 0.7, shut * 0.25],
       );
     });
   };
@@ -171,11 +178,16 @@ export const createBlocks = ({ crowd, keep }: Kit) => {
   /** A smile that widens as they wake, and a small round mouth while asleep. */
   const drawMouth = ({ awake, face, index, odd, size }: Person, life: Life) => {
     const smile = awake > 0.3 ? 0.17 * awake * size : 0;
-    const y = face.y - 0.17;
-    put(bows, index * 3 + 2, [face.x, y, face.z], [smile, smile, smile * 0.5]);
+    const y = face.y - 0.17 * size;
+    put(bows, index * 3 + 2, [face.x, y, face.z], [smile, smile, smile * 0.25]);
     const breath = 1 + 0.25 * Math.sin(life.clock * 1.1 + odd * 9);
     const round = smile ? 0 : 0.05 * breath * size;
-    put(mouths, index, [face.x, y - 0.06, face.z], [round, round * 1.15, 0.02]);
+    put(
+      mouths,
+      index,
+      [face.x, y - 0.06 * size, face.z],
+      [round, round * 1.15, 0.006],
+    );
   };
 
   return {
