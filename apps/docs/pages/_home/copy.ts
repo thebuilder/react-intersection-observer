@@ -7,7 +7,7 @@ export const INSTALL = "npm i react-intersection-observer";
 const words = [
   {
     title: "Know when an element meets the viewport",
-    text: "React hooks and a component for the Intersection Observer API. Typed, and under 1.4 kB each.",
+    text: "React hooks and a component for the Intersection Observer API. Typed, and under 1.4 kB each.",
   },
   {
     title: "Scroll it in, and it turns true",

@@ -4,7 +4,7 @@
  */
 .story,
 .details {
-  --home-side: clamp(1rem, 4vw, 3.5rem);
+  --home-side: clamp(1.25rem, 4vw, 3.5rem);
   --home-line: color-mix(in srgb, var(--color-foreground) 18%, transparent);
   color: var(--color-foreground);
   font-size: 1rem;
@@ -113,6 +113,14 @@
 .story {
   padding-inline: var(--home-side);
   position: relative;
+}
+
+.story:not([data-scene]) {
+  padding-inline: clamp(1.25rem, 6vw, 6rem);
+}
+
+.story:not([data-scene]) .home-code pre {
+  font-size: clamp(0.8125rem, 1.65vw, 1.5rem);
 }
 
 .story__scene {
@@ -632,6 +640,15 @@ body:has(.story[data-scene]:not([data-covered], [data-leaving]))
 
   .details h2 {
     max-width: none;
+  }
+}
+
+/* One left edge on a phone. */
+@media (width < 48rem) {
+  .story:not([data-scene]),
+  .details,
+  .home-footer {
+    padding-inline: 1.25rem;
   }
 }
 

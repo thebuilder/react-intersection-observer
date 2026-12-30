@@ -27,6 +27,10 @@ const LAST = stops.length - 1;
 /** The last beat shows its code first, and then what the code puts on the page. */
 const POSTS = 0.88;
 
+/** Where the scene stands without motion: on a beat, or on the last one's code. */
+export const standingAt = (beat: number) =>
+  beat > 3.25 && beat < 3.65 ? POSTS : stops[Math.round(beat)];
+
 /** The left edge of the code, in world units. */
 const LEFT = -4.03;
 const FIELD_OF_VIEW = 30;
@@ -401,10 +405,10 @@ async function assemble(
     const away = distance(progress, 2);
     const passed = progress > stops[2];
     const open = passed ? 1 : 1 - smooth(0.12, 0.5, away);
-    const gone = passed ? smooth(0.35, 0.8, away) : 0;
+    const gone = passed ? smooth(0.35, 0.75, away) : 0;
     const below = tall ? (beat.bottom - beat.top) / 2 + 1.25 : 1.86;
     shotUniforms.uAt.value = scroll - (beat.middle + below);
-    shotUniforms.uOpen.value = tall ? open * (1 - gone) : open;
+    shotUniforms.uOpen.value = open * (1 - gone);
     shotUniforms.uLift.value = mix(0.1, 1.15, open) * (1 - gone * 0.8);
     for (const mesh of shot) mesh.visible = shotUniforms.uOpen.value > 0.01;
   };

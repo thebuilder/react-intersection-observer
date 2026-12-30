@@ -101,7 +101,7 @@ export function mountStory(story: HTMLElement): Mounted {
       // there once the posts have cleared its place.
       const opacity =
         index === copies.length - 1
-          ? clamp((at - index + 0.18) / 0.12)
+          ? clamp((at - index + (world?.tall ? 0.24 : 0.18)) / 0.12)
           : clamp(
               at > index
                 ? 1 - (at - index - 0.12) / 0.12
@@ -142,7 +142,7 @@ export function mountStory(story: HTMLElement): Mounted {
     placeCopies(at);
 
     const still = reduced.matches || pace.stopped;
-    const to = still ? library.stops[Math.round(at)] : toProgress(at);
+    const to = still ? library.standingAt(at) : toProgress(at);
     const follow = shown < 0 || still ? 1 : 1 - Math.exp(-delta * 9);
     const next = shown < 0 ? to : shown + (to - shown) * follow;
     const moving = Math.abs(to - next) > 0.00005;
