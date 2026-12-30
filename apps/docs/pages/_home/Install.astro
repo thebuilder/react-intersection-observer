@@ -1,0 +1,8 @@
+---
+import { INSTALL } from "./copy";
+---
+
+<button class="home-install" data-install={INSTALL} type="button">
+  <span class="home-install__command">{INSTALL}</span>
+  <span aria-live="polite" data-install-state>Copy</span>
+</button>

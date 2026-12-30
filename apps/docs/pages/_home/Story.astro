@@ -1,0 +1,52 @@
+---
+import Code from "./Code.astro";
+import { beats } from "./copy";
+import Install from "./Install.astro";
+import Start from "./Start.astro";
+import Words from "./Words.astro";
+---
+
+<div class="story" data-story>
+  <script is:inline>
+    // Decided before first paint, so the page doesn't change height when the
+    // scene arrives. Without WebGL the story is a plain page.
+    if ("WebGL2RenderingContext" in window && !navigator.connection?.saveData) {
+      document.currentScript.parentElement.dataset.scene = "loading";
+    }
+  </script>
+  <div aria-hidden="true" class="story__canvas" data-canvas></div>
+  {
+    beats.map(({ title, text, code }, index) => {
+      const Heading = index === 0 ? "h1" : "h2";
+      return (
+        <section class="story__beat" data-beat>
+          <div class="story__copy" data-copy>
+            <Heading>{title}</Heading>
+            <div class="story__code">
+              <Code code={code} />
+            </div>
+            <p>
+              <Words text={text} />
+            </p>
+            {index === 0 && <Install />}
+            {(index === 0 || index === beats.length - 1) && <Start />}
+          </div>
+        </section>
+      );
+    })
+  }
+</div>
+
+<script>
+  import { mountStory } from "./scene/mount";
+
+  let dispose = () => {};
+  document.addEventListener("astro:page-load", () => {
+    const story = document.querySelector<HTMLElement>("[data-story]");
+    if (story?.dataset.scene) dispose = mountStory(story);
+  });
+  document.addEventListener("astro:before-swap", () => {
+    dispose();
+    dispose = () => {};
+  });
+</script>

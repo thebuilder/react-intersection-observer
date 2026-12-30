@@ -1,0 +1,126 @@
+---
+import Code from "./Code.astro";
+import { testExample, uses, ways } from "./copy";
+import Demo from "./Demo.tsx";
+import Install from "./Install.astro";
+import Start from "./Start.astro";
+---
+
+<div class="details">
+  <section aria-labelledby="try">
+    <div class="details__intro">
+      <h2 id="try">See what counts as in view</h2>
+      <p>
+        Scroll the pictures. The column beside them shows the whole list,
+        including the part you can't see. Filled means <code>inView</code> is true.
+      </p>
+    </div>
+    <Demo client:visible={{ rootMargin: "400px" }} />
+  </section>
+
+  <section aria-labelledby="ways">
+    <div class="details__intro">
+      <h2 id="ways">Three ways to use it</h2>
+      <p>They take the same options and only differ in how they give you the result.</p>
+    </div>
+    <div>
+      {
+        ways.map(({ name, text, code }) => (
+          <article class="way">
+            <div>
+              <h3>{name}</h3>
+              <p>{text}</p>
+            </div>
+            <Code code={code} />
+          </article>
+        ))
+      }
+    </div>
+  </section>
+
+  <section aria-labelledby="uses">
+    <div class="details__intro">
+      <h2 id="uses">What people reach for it for</h2>
+    </div>
+    <ul class="uses">
+      {
+        uses.map(({ href, title, text }) => (
+          <li>
+            <a href={href}>
+              <strong>{title}</strong>
+              <span>{text}</span>
+            </a>
+          </li>
+        ))
+      }
+    </ul>
+  </section>
+
+  <section aria-labelledby="test" class="details__pair">
+    <div class="details__intro">
+      <h2 id="test">Test it without scrolling</h2>
+      <p>
+        jsdom and happy-dom have no layout, so nothing is ever in view. The test
+        utilities let you decide what is, in Vitest and Jest.
+      </p>
+      <p>
+        To test real scrolling, <a href="/testing/browser-mode">run it in a browser</a> instead.
+      </p>
+    </div>
+    <Code code={testExample} />
+  </section>
+
+  <section aria-labelledby="know">
+    <div class="details__intro">
+      <h2 id="know">Before you install it</h2>
+    </div>
+    <dl class="facts">
+      <div>
+        <dt>Works with React 17, 18 and 19</dt>
+        <dd>Types are included.</dd>
+      </div>
+      <div>
+        <dt>Under 1.4 kB</dt>
+        <dd>Import one hook and the rest is left out of your bundle.</dd>
+      </div>
+      <div>
+        <dt>Renders on the server</dt>
+        <dd>
+          Set <code>initialInView</code> to choose what the first HTML contains.{" "}
+          <a href="/guides/ssr">Server rendering</a>
+        </dd>
+      </div>
+      <div>
+        <dt>Observers are shared</dt>
+        <dd>
+          Elements with the same options use one <code>IntersectionObserver</code> between them.
+        </dd>
+      </div>
+    </dl>
+  </section>
+
+  <section class="details__end">
+    <h2>Start with one element</h2>
+    <Install />
+    <Start />
+  </section>
+</div>
+
+<script>
+  document.addEventListener("click", async (event) => {
+    const target = event.target;
+    if (!(target instanceof Element)) return;
+    const button = target.closest<HTMLElement>("[data-install]");
+    const state = button?.querySelector("[data-install-state]");
+    if (!button || !state) return;
+    try {
+      await navigator.clipboard.writeText(button.dataset.install ?? "");
+      state.textContent = "Copied";
+    } catch {
+      state.textContent = "Couldn't copy";
+    }
+    setTimeout(() => {
+      state.textContent = "Copy";
+    }, 2500);
+  });
+</script>

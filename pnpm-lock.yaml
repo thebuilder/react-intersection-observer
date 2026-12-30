@@ -39,12 +39,24 @@ importers:
       '@biomejs/biome':
         specifier: ^2.5.6
         version: 2.5.6
+      '@fontsource-variable/familjen-grotesk':
+        specifier: ^6.0.2
+        version: 6.0.2
+      '@fontsource-variable/red-hat-mono':
+        specifier: ^6.0.1
+        version: 6.0.1
+      '@types/three':
+        specifier: ^0.188.0
+        version: 0.188.0
       blume:
         specifier: ^2.3.2
-        version: 2.3.2(@shikijs/themes@4.8.3)(@types/react-dom@19.2.3(@types/react@19.2.17))(@types/react@19.2.17)(@vercel/functions@3.13.0(ws@8.21.1))(babel-plugin-react-compiler@1.0.0)(csstype@3.2.3)(esbuild@0.28.1)(prettier@3.10.3)(rollup@4.54.0)(terser@5.37.0)(vite@8.4.6(@types/node@22.20.8)(esbuild@0.28.1)(jiti@2.7.0)(terser@5.37.0)(yaml@2.9.1))(ws@8.21.1)(yaml@2.9.1)
+        version: 2.3.2(@shikijs/themes@4.8.3)(@types/react-dom@19.2.3(@types/react@19.2.17))(@types/react@19.2.17)(@vercel/functions@3.13.0(ws@8.23.4))(babel-plugin-react-compiler@1.0.0)(csstype@3.2.3)(esbuild@0.28.1)(prettier@3.10.3)(rollup@4.54.0)(terser@5.37.0)(vite@8.4.6(@types/node@22.20.8)(esbuild@0.28.1)(jiti@2.7.0)(terser@5.37.0)(yaml@2.9.1))(ws@8.23.4)(yaml@2.9.1)
       takumi-js:
         specifier: ^2.5.4
         version: 2.5.4(csstype@3.2.3)(react@19.2.8)
+      three:
+        specifier: ^0.188.0
+        version: 0.188.0
 
   apps/storybook:
     dependencies:
@@ -682,6 +694,9 @@ packages:
     resolution: {integrity: sha512-Vd/9EVDiu6PPJt9yAh6roZP6El1xHrdvIVGjyBsHR0RYwNHgL7FJPyIIW4fANJNG6FtyZfvlRPpFI4ZM/lubvw==}
     engines: {node: '>=18'}
 
+  '@dimforge/rapier3d-compat@0.21.0':
+    resolution: {integrity: sha512-tCl1HPGwOhn5aCQbgqWbOH+Nx/5fnr3IPAnzQuR7zIhC/raqi2yxC6LhvZqjdI2El5hQgY5RDAwDrAjAi2FdPA==}
+
   '@emmetio/abbreviation@2.3.3':
     resolution: {integrity: sha512-mgv58UrU3rh4YgbE/TzgLQwJ3pFsHHhCLqY20aJq+9comytTXUDNGG/SMtSeMJdkpxgXSXunBGLD8Boka3JyVA==}
 
@@ -1096,6 +1111,12 @@ packages:
     resolution: {integrity: sha512-eKTBjBQONmSok06JyPYdlOyfmaHIIKMUZvoeMyQfUYIGo1wrfE6a3vY473yLKLSBInSZeyGbPya5yfVxSngizQ==}
     cpu: [x64]
     os: [win32]
+
+  '@fontsource-variable/familjen-grotesk@6.0.2':
+    resolution: {integrity: sha512-zdGCF6EFzxudQ8B2WLKxFxEAime88IHdaJTjSKi1oEeHLFqutEDnVpLfDEnvfxgp9YdArVt8jwM51oJBEBbopQ==}
+
+  '@fontsource-variable/red-hat-mono@6.0.1':
+    resolution: {integrity: sha512-kn4n+wr7FayaUFxyc50shYyh/v/PjlLB2ebn/FB3p3S0WCCfZQIJL0Rpa56hyA5MozsSJF8t4aJcVPzF7PMgIA==}
 
   '@hono/node-server@2.2.0':
     resolution: {integrity: sha512-eRiJ2DMgLE5RPSUmU/MApJpXf5TqK3RnGdqXldPExzX/90FdXN4o92r4TDSXowMSEJ6HSNJB6XfBiuiGsqdP4g==}
@@ -3086,6 +3107,9 @@ packages:
     cpu: [arm64]
     os: [win32]
 
+  '@tweenjs/tween.js@23.1.3':
+    resolution: {integrity: sha512-vJmvvwFxYuGnF2axRtPYocag6Clbb5YS7kLL+SO/TeVFzHqDIWrNKYtcsPMibjDx9O+bu+psAy9NKfWklassUA==}
+
   '@tybys/wasm-util@0.10.3':
     resolution: {integrity: sha512-F3fo1MYrRJYL3zER0OUOmkutjr1Vp23m7OsSgp7nq4SP6OqX6C/56XFIPAl5bt3zaBRjmW7SGz3u/6LwFpYcOg==}
 
@@ -3172,8 +3196,14 @@ packages:
   '@types/resolve@1.20.6':
     resolution: {integrity: sha512-A4STmOXPhMUtHH+S6ymgE2GiBSMqf4oTvcQZMcHzokuTLVYzXTB8ttjcgxOVaAp2lGwEdzZ0J+cRbbeevQj1UQ==}
 
+  '@types/stats.js@0.17.4':
+    resolution: {integrity: sha512-jIBvWWShCvlBqBNIZt0KAshWpvSjhkwkEu4ZUcASoAvhmrgAUI2t1dXrjSL4xXVLB4FznPrIsX3nKXFl/Dt4vA==}
+
   '@types/statuses@2.0.6':
     resolution: {integrity: sha512-xMAgYwceFhRA2zY+XbEA7mxYbA093wdiW8Vu6gZPGWy9cmOyU9XesH1tNcEWsKFd5Vzrqx5T3D38PWx1FIIXkA==}
+
+  '@types/three@0.188.0':
+    resolution: {integrity: sha512-3X6QHg/isN1e9lCVKr2nrKGTSYQ20j2qRn1YMDOJi1RK2fIpGarD6X6T5+s+o4Tr7Dl6Y4GG6fLKzS70UQTJzw==}
 
   '@types/tough-cookie@4.0.5':
     resolution: {integrity: sha512-/Ad8+nIOV7Rl++6f1BdKxFSMgmoqEoYbHRpPcx3JEfv8VRsQe9Z4mCXeJBzxs7mbHY/XOZZuXlRNfhpVPbs6ZA==}
@@ -3183,6 +3213,9 @@ packages:
 
   '@types/unist@3.0.3':
     resolution: {integrity: sha512-ko/gIFJRv177XgZsZcBwnqJN5x/Gien8qNOn0D5bQU/zAzVf9Zt3BlcUiLqhV9y4ARk0GbT3tnUiPNgnTXzc/Q==}
+
+  '@types/webxr@0.5.24':
+    resolution: {integrity: sha512-h8fgEd/DpoS9CBrjEQXR+dIDraopAEfu4wYVNY2tEPwk60stPWhvZMf4Foo5FakuQ7HFZoa8WceaWFervK2Ovg==}
 
   '@typescript/typescript-aix-ppc64@7.0.2':
     resolution: {integrity: sha512-MTKKkWB7p/0E9xi1d1tHtZ5PiLkGEMIq88pK2CubZjOsLtYTLqhgIgi6zepFa+9GHZ6h05NMCkQxGKiPXMxXtQ==}
@@ -5337,6 +5370,9 @@ packages:
   merge-stream@2.0.0:
     resolution: {integrity: sha512-abv/qOcuPfk3URPfDzmZU1LKmuw8kT+0nIHvKrKgFrwifol/doWcdA4ZqsWQ8ENrFKkd67Mfpo/LovbIUsbt3w==}
 
+  meshoptimizer@1.1.1:
+    resolution: {integrity: sha512-oRFNWJRDA/WTrVj7NWvqa5HqE1t9MYDj2VaWirQCzCCrAd2GHrqR/sQezCxiWATPNlKTcRaPRHPJwIRoPBAp5g==}
+
   micromark-core-commonmark@2.0.4:
     resolution: {integrity: sha512-wxEeE8v8XVvOrxn1TZj74qYhAtTQsSqufHVS3uNVyT1MupXxhyaHk8/9xDNPh9BmL77QNDgWTkZ3RsYHB2ry7w==}
 
@@ -6474,6 +6510,9 @@ packages:
   thenify@3.3.1:
     resolution: {integrity: sha512-RVZSIV5IG10Hk3enotrhvz0T9em6cyHBLkH/YAZuKqd8hRkKhSfCGIcP2KUY0EPxndzANBmNllzWPwak+bheSw==}
 
+  three@0.188.0:
+    resolution: {integrity: sha512-GaivmqgAanchd5Jcw3qV2BY6HwWjkJsYDIuG7MHFNAiVFqrJJjgUtZR+wfCNNIfoWb7pFGcI5nywzfeyvCamYg==}
+
   tiny-inflate@1.0.3:
     resolution: {integrity: sha512-pkY1fj1cKHb2seWDy0B16HeWyczlJA9/WW3u3c4z/NiWDsO3DOU5D7nhTLE9CF0yXv/QZFY7sEJmj24dK+Rrqw==}
 
@@ -7455,17 +7494,17 @@ snapshots:
       github-slugger: 2.0.0
       satteri: 0.11.7
 
-  '@astrojs/mdx@8.2.1(@astrojs/markdown-satteri@0.4.10)(astro@7.5.5(@types/node@22.20.8)(@vercel/functions@3.13.0(ws@8.21.1))(esbuild@0.28.1)(jiti@2.7.0)(terser@5.37.0)(yaml@2.9.1))':
+  '@astrojs/mdx@8.2.1(@astrojs/markdown-satteri@0.4.10)(astro@7.5.5(@types/node@22.20.8)(@vercel/functions@3.13.0(ws@8.23.4))(esbuild@0.28.1)(jiti@2.7.0)(terser@5.37.0)(yaml@2.9.1))':
     dependencies:
       '@astrojs/internal-helpers': 0.14.1
       '@astrojs/markdown-satteri': 0.4.10
-      astro: 7.5.5(@types/node@22.20.8)(@vercel/functions@3.13.0(ws@8.21.1))(esbuild@0.28.1)(jiti@2.7.0)(terser@5.37.0)(yaml@2.9.1)
+      astro: 7.5.5(@types/node@22.20.8)(@vercel/functions@3.13.0(ws@8.23.4))(esbuild@0.28.1)(jiti@2.7.0)(terser@5.37.0)(yaml@2.9.1)
       es-module-lexer: 3.0.6
 
-  '@astrojs/node@11.2.3(astro@7.5.5(@types/node@22.20.8)(@vercel/functions@3.13.0(ws@8.21.1))(esbuild@0.28.1)(jiti@2.7.0)(terser@5.37.0)(yaml@2.9.1))':
+  '@astrojs/node@11.2.3(astro@7.5.5(@types/node@22.20.8)(@vercel/functions@3.13.0(ws@8.23.4))(esbuild@0.28.1)(jiti@2.7.0)(terser@5.37.0)(yaml@2.9.1))':
     dependencies:
       '@astrojs/internal-helpers': 0.14.1
-      astro: 7.5.5(@types/node@22.20.8)(@vercel/functions@3.13.0(ws@8.21.1))(esbuild@0.28.1)(jiti@2.7.0)(terser@5.37.0)(yaml@2.9.1)
+      astro: 7.5.5(@types/node@22.20.8)(@vercel/functions@3.13.0(ws@8.23.4))(esbuild@0.28.1)(jiti@2.7.0)(terser@5.37.0)(yaml@2.9.1)
       send: 1.2.1
     transitivePeerDependencies:
       - supports-color
@@ -7491,14 +7530,14 @@ snapshots:
       - oxc-transform-react
       - vite
 
-  '@astrojs/react@7.1.11(@types/react-dom@19.2.3(@types/react@19.2.17))(@types/react@19.2.17)(astro@7.5.5(@types/node@22.20.8)(@vercel/functions@3.13.0(ws@8.21.1))(esbuild@0.28.1)(jiti@2.7.0)(terser@5.37.0)(yaml@2.9.1))(babel-plugin-react-compiler@1.0.0)(oxc-transform-react@0.145.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(vite@8.4.6(@types/node@22.20.8)(esbuild@0.28.1)(jiti@2.7.0)(terser@5.37.0)(yaml@2.9.1))':
+  '@astrojs/react@7.1.11(@types/react-dom@19.2.3(@types/react@19.2.17))(@types/react@19.2.17)(astro@7.5.5(@types/node@22.20.8)(@vercel/functions@3.13.0(ws@8.23.4))(esbuild@0.28.1)(jiti@2.7.0)(terser@5.37.0)(yaml@2.9.1))(babel-plugin-react-compiler@1.0.0)(oxc-transform-react@0.145.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(vite@8.4.6(@types/node@22.20.8)(esbuild@0.28.1)(jiti@2.7.0)(terser@5.37.0)(yaml@2.9.1))':
     dependencies:
       '@astrojs/internal-helpers': 0.14.1
       '@astrojs/react-renderer': 0.1.6(@types/react-dom@19.2.3(@types/react@19.2.17))(@types/react@19.2.17)(babel-plugin-react-compiler@1.0.0)(oxc-transform-react@0.145.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(vite@8.4.6(@types/node@22.20.8)(esbuild@0.28.1)(jiti@2.7.0)(terser@5.37.0)(yaml@2.9.1))
       '@types/react': 19.2.17
       '@types/react-dom': 19.2.3(@types/react@19.2.17)
       '@vitejs/plugin-react': 6.4.0(babel-plugin-react-compiler@1.0.0)(oxc-transform-react@0.145.0)(vite@8.4.6(@types/node@22.20.8)(esbuild@0.28.1)(jiti@2.7.0)(terser@5.37.0)(yaml@2.9.1))
-      astro: 7.5.5(@types/node@22.20.8)(@vercel/functions@3.13.0(ws@8.21.1))(esbuild@0.28.1)(jiti@2.7.0)(terser@5.37.0)(yaml@2.9.1)
+      astro: 7.5.5(@types/node@22.20.8)(@vercel/functions@3.13.0(ws@8.23.4))(esbuild@0.28.1)(jiti@2.7.0)(terser@5.37.0)(yaml@2.9.1)
       react: 19.3.1
       react-dom: 19.3.1(react@19.3.1)
     optionalDependencies:
@@ -7520,14 +7559,14 @@ snapshots:
       is-docker: 4.0.0
       package-manager-detector: 1.11.0
 
-  '@astrojs/vercel@11.0.22(astro@7.5.5(@types/node@22.20.8)(@vercel/functions@3.13.0(ws@8.21.1))(esbuild@0.28.1)(jiti@2.7.0)(terser@5.37.0)(yaml@2.9.1))(react@19.3.1)(rollup@4.54.0)(ws@8.21.1)':
+  '@astrojs/vercel@11.0.22(astro@7.5.5(@types/node@22.20.8)(@vercel/functions@3.13.0(ws@8.23.4))(esbuild@0.28.1)(jiti@2.7.0)(terser@5.37.0)(yaml@2.9.1))(react@19.3.1)(rollup@4.54.0)(ws@8.23.4)':
     dependencies:
       '@astrojs/internal-helpers': 0.13.3
       '@vercel/analytics': 2.0.1(react@19.3.1)
-      '@vercel/functions': 3.13.0(ws@8.21.1)
+      '@vercel/functions': 3.13.0(ws@8.23.4)
       '@vercel/nft': 1.11.23(rollup@4.54.0)
       '@vercel/routing-utils': 6.6.6
-      astro: 7.5.5(@types/node@22.20.8)(@vercel/functions@3.13.0(ws@8.21.1))(esbuild@0.28.1)(jiti@2.7.0)(terser@5.37.0)(yaml@2.9.1)
+      astro: 7.5.5(@types/node@22.20.8)(@vercel/functions@3.13.0(ws@8.23.4))(esbuild@0.28.1)(jiti@2.7.0)(terser@5.37.0)(yaml@2.9.1)
       rolldown: 1.2.19
       tinyglobby: 0.2.17
     transitivePeerDependencies:
@@ -7847,6 +7886,8 @@ snapshots:
   '@csstools/css-tokenizer@3.0.4':
     optional: true
 
+  '@dimforge/rapier3d-compat@0.21.0': {}
+
   '@emmetio/abbreviation@2.3.3':
     dependencies:
       '@emmetio/scanner': 1.0.4
@@ -8121,6 +8162,10 @@ snapshots:
 
   '@fallow-cli/win32-x64-msvc@3.10.0':
     optional: true
+
+  '@fontsource-variable/familjen-grotesk@6.0.2': {}
+
+  '@fontsource-variable/red-hat-mono@6.0.1': {}
 
   '@hono/node-server@2.2.0(hono@4.13.28)':
     dependencies:
@@ -9076,10 +9121,10 @@ snapshots:
     optionalDependencies:
       '@rspack/core': 2.1.7(@swc/helpers@0.5.23)
 
-  '@scalar/astro@0.4.51(astro@7.5.5(@types/node@22.20.8)(@vercel/functions@3.13.0(ws@8.21.1))(esbuild@0.28.1)(jiti@2.7.0)(terser@5.37.0)(yaml@2.9.1))':
+  '@scalar/astro@0.4.51(astro@7.5.5(@types/node@22.20.8)(@vercel/functions@3.13.0(ws@8.23.4))(esbuild@0.28.1)(jiti@2.7.0)(terser@5.37.0)(yaml@2.9.1))':
     dependencies:
       '@scalar/client-side-rendering': 0.4.33
-      astro: 7.5.5(@types/node@22.20.8)(@vercel/functions@3.13.0(ws@8.21.1))(esbuild@0.28.1)(jiti@2.7.0)(terser@5.37.0)(yaml@2.9.1)
+      astro: 7.5.5(@types/node@22.20.8)(@vercel/functions@3.13.0(ws@8.23.4))(esbuild@0.28.1)(jiti@2.7.0)(terser@5.37.0)(yaml@2.9.1)
 
   '@scalar/client-side-rendering@0.4.33':
     dependencies:
@@ -9643,6 +9688,8 @@ snapshots:
   '@turbo/windows-arm64@2.10.7':
     optional: true
 
+  '@tweenjs/tween.js@23.1.3': {}
+
   '@tybys/wasm-util@0.10.3':
     dependencies:
       tslib: 2.9.1
@@ -9740,8 +9787,19 @@ snapshots:
 
   '@types/resolve@1.20.6': {}
 
+  '@types/stats.js@0.17.4': {}
+
   '@types/statuses@2.0.6':
     optional: true
+
+  '@types/three@0.188.0':
+    dependencies:
+      '@dimforge/rapier3d-compat': 0.21.0
+      '@tweenjs/tween.js': 23.1.3
+      '@types/stats.js': 0.17.4
+      '@types/webxr': 0.5.24
+      fflate: 0.8.3
+      meshoptimizer: 1.1.1
 
   '@types/tough-cookie@4.0.5':
     optional: true
@@ -9750,6 +9808,8 @@ snapshots:
     optional: true
 
   '@types/unist@3.0.3': {}
+
+  '@types/webxr@0.5.24': {}
 
   '@typescript/typescript-aix-ppc64@7.0.2':
     optional: true
@@ -9842,11 +9902,11 @@ snapshots:
     dependencies:
       execa: 5.1.1
 
-  '@vercel/functions@3.13.0(ws@8.21.1)':
+  '@vercel/functions@3.13.0(ws@8.23.4)':
     dependencies:
       '@vercel/oidc': 5.1.0
     optionalDependencies:
-      ws: 8.21.1
+      ws: 8.23.4
 
   '@vercel/nft@1.11.23(rollup@4.54.0)':
     dependencies:
@@ -10237,7 +10297,7 @@ snapshots:
     dependencies:
       tslib: 2.8.1
 
-  astro@7.5.5(@types/node@22.20.8)(@vercel/functions@3.13.0(ws@8.21.1))(esbuild@0.28.1)(jiti@2.7.0)(terser@5.37.0)(yaml@2.9.1):
+  astro@7.5.5(@types/node@22.20.8)(@vercel/functions@3.13.0(ws@8.23.4))(esbuild@0.28.1)(jiti@2.7.0)(terser@5.37.0)(yaml@2.9.1):
     dependencies:
       '@astrojs/compiler-rs': 0.6.0
       '@astrojs/internal-helpers': 0.14.1
@@ -10285,7 +10345,7 @@ snapshots:
       tinyps: 0.5.2
       ultrahtml: 1.7.0
       unifont: 1.1.0
-      unstorage: 1.17.6(@vercel/functions@3.13.0(ws@8.21.1))
+      unstorage: 1.17.6(@vercel/functions@3.13.0(ws@8.23.4))
       verkit: 0.5.0
       vite: 8.4.6(@types/node@22.20.8)(esbuild@0.28.1)(jiti@2.7.0)(terser@5.37.0)(yaml@2.9.1)
       vitefu: 1.1.4(vite@8.4.6(@types/node@22.20.8)(esbuild@0.28.1)(jiti@2.7.0)(terser@5.37.0)(yaml@2.9.1))
@@ -10361,14 +10421,14 @@ snapshots:
     dependencies:
       file-uri-to-path: 1.0.0
 
-  blume@2.3.2(@shikijs/themes@4.8.3)(@types/react-dom@19.2.3(@types/react@19.2.17))(@types/react@19.2.17)(@vercel/functions@3.13.0(ws@8.21.1))(babel-plugin-react-compiler@1.0.0)(csstype@3.2.3)(esbuild@0.28.1)(prettier@3.10.3)(rollup@4.54.0)(terser@5.37.0)(vite@8.4.6(@types/node@22.20.8)(esbuild@0.28.1)(jiti@2.7.0)(terser@5.37.0)(yaml@2.9.1))(ws@8.21.1)(yaml@2.9.1):
+  blume@2.3.2(@shikijs/themes@4.8.3)(@types/react-dom@19.2.3(@types/react@19.2.17))(@types/react@19.2.17)(@vercel/functions@3.13.0(ws@8.23.4))(babel-plugin-react-compiler@1.0.0)(csstype@3.2.3)(esbuild@0.28.1)(prettier@3.10.3)(rollup@4.54.0)(terser@5.37.0)(vite@8.4.6(@types/node@22.20.8)(esbuild@0.28.1)(jiti@2.7.0)(terser@5.37.0)(yaml@2.9.1))(ws@8.23.4)(yaml@2.9.1):
     dependencies:
       '@astrojs/check': 0.9.12(prettier@3.10.3)(typescript@6.0.3)
       '@astrojs/markdown-satteri': 0.4.10
-      '@astrojs/mdx': 8.2.1(@astrojs/markdown-satteri@0.4.10)(astro@7.5.5(@types/node@22.20.8)(@vercel/functions@3.13.0(ws@8.21.1))(esbuild@0.28.1)(jiti@2.7.0)(terser@5.37.0)(yaml@2.9.1))
-      '@astrojs/node': 11.2.3(astro@7.5.5(@types/node@22.20.8)(@vercel/functions@3.13.0(ws@8.21.1))(esbuild@0.28.1)(jiti@2.7.0)(terser@5.37.0)(yaml@2.9.1))
-      '@astrojs/react': 7.1.11(@types/react-dom@19.2.3(@types/react@19.2.17))(@types/react@19.2.17)(astro@7.5.5(@types/node@22.20.8)(@vercel/functions@3.13.0(ws@8.21.1))(esbuild@0.28.1)(jiti@2.7.0)(terser@5.37.0)(yaml@2.9.1))(babel-plugin-react-compiler@1.0.0)(oxc-transform-react@0.145.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(vite@8.4.6(@types/node@22.20.8)(esbuild@0.28.1)(jiti@2.7.0)(terser@5.37.0)(yaml@2.9.1))
-      '@astrojs/vercel': 11.0.22(astro@7.5.5(@types/node@22.20.8)(@vercel/functions@3.13.0(ws@8.21.1))(esbuild@0.28.1)(jiti@2.7.0)(terser@5.37.0)(yaml@2.9.1))(react@19.3.1)(rollup@4.54.0)(ws@8.21.1)
+      '@astrojs/mdx': 8.2.1(@astrojs/markdown-satteri@0.4.10)(astro@7.5.5(@types/node@22.20.8)(@vercel/functions@3.13.0(ws@8.23.4))(esbuild@0.28.1)(jiti@2.7.0)(terser@5.37.0)(yaml@2.9.1))
+      '@astrojs/node': 11.2.3(astro@7.5.5(@types/node@22.20.8)(@vercel/functions@3.13.0(ws@8.23.4))(esbuild@0.28.1)(jiti@2.7.0)(terser@5.37.0)(yaml@2.9.1))
+      '@astrojs/react': 7.1.11(@types/react-dom@19.2.3(@types/react@19.2.17))(@types/react@19.2.17)(astro@7.5.5(@types/node@22.20.8)(@vercel/functions@3.13.0(ws@8.23.4))(esbuild@0.28.1)(jiti@2.7.0)(terser@5.37.0)(yaml@2.9.1))(babel-plugin-react-compiler@1.0.0)(oxc-transform-react@0.145.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(vite@8.4.6(@types/node@22.20.8)(esbuild@0.28.1)(jiti@2.7.0)(terser@5.37.0)(yaml@2.9.1))
+      '@astrojs/vercel': 11.0.22(astro@7.5.5(@types/node@22.20.8)(@vercel/functions@3.13.0(ws@8.23.4))(esbuild@0.28.1)(jiti@2.7.0)(terser@5.37.0)(yaml@2.9.1))(react@19.3.1)(rollup@4.54.0)(ws@8.23.4)
       '@clack/prompts': 1.9.1
       '@iconify-json/lucide': 1.2.170
       '@iconify/types': 2.0.0
@@ -10376,7 +10436,7 @@ snapshots:
       '@modelcontextprotocol/sdk': 1.32.3(zod@4.6.7)
       '@orama/orama': 3.1.18
       '@pierre/diffs': 1.7.3(@shikijs/themes@4.8.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
-      '@scalar/astro': 0.4.51(astro@7.5.5(@types/node@22.20.8)(@vercel/functions@3.13.0(ws@8.21.1))(esbuild@0.28.1)(jiti@2.7.0)(terser@5.37.0)(yaml@2.9.1))
+      '@scalar/astro': 0.4.51(astro@7.5.5(@types/node@22.20.8)(@vercel/functions@3.13.0(ws@8.23.4))(esbuild@0.28.1)(jiti@2.7.0)(terser@5.37.0)(yaml@2.9.1))
       '@scalar/openapi-parser': 0.29.38
       '@scalar/openapi-types': 0.9.10
       '@shikijs/transformers': 4.8.3
@@ -10389,7 +10449,7 @@ snapshots:
       '@vercel/analytics': 2.0.1(react@19.3.1)
       '@vitejs/plugin-react': 6.1.1(babel-plugin-react-compiler@1.0.0)(oxc-transform-react@0.145.0)(vite@8.4.6(@types/node@22.20.8)(esbuild@0.28.1)(jiti@2.7.0)(terser@5.37.0)(yaml@2.9.1))
       ai: 7.1.23(zod@4.6.7)
-      astro: 7.5.5(@types/node@22.20.8)(@vercel/functions@3.13.0(ws@8.21.1))(esbuild@0.28.1)(jiti@2.7.0)(terser@5.37.0)(yaml@2.9.1)
+      astro: 7.5.5(@types/node@22.20.8)(@vercel/functions@3.13.0(ws@8.23.4))(esbuild@0.28.1)(jiti@2.7.0)(terser@5.37.0)(yaml@2.9.1)
       chokidar: 5.0.0
       citty: 0.2.2
       consola: 3.4.2
@@ -12245,6 +12305,8 @@ snapshots:
 
   merge-stream@2.0.0: {}
 
+  meshoptimizer@1.1.1: {}
+
   micromark-core-commonmark@2.0.4:
     dependencies:
       decode-named-character-reference: 1.3.0
@@ -13736,6 +13798,8 @@ snapshots:
     dependencies:
       any-promise: 1.3.0
 
+  three@0.188.0: {}
+
   tiny-inflate@1.0.3: {}
 
   tiny-invariant@1.3.3: {}
@@ -14006,7 +14070,7 @@ snapshots:
       picomatch: 4.0.7
       webpack-virtual-modules: 0.6.2
 
-  unstorage@1.17.6(@vercel/functions@3.13.0(ws@8.21.1)):
+  unstorage@1.17.6(@vercel/functions@3.13.0(ws@8.23.4)):
     dependencies:
       anymatch: 3.1.3
       chokidar: 5.0.0
@@ -14017,7 +14081,7 @@ snapshots:
       ofetch: 1.5.1
       ufo: 1.6.4
     optionalDependencies:
-      '@vercel/functions': 3.13.0(ws@8.21.1)
+      '@vercel/functions': 3.13.0(ws@8.23.4)
 
   update-browserslist-db@1.2.3(browserslist@4.28.7):
     dependencies:

@@ -1,0 +1,14 @@
+---
+import { highlightCode } from "blume/markdown";
+import { codeThemes } from "../../theme/code";
+
+interface Props {
+  code: string;
+}
+
+const html = await highlightCode(Astro.props.code, "tsx", {
+  themes: codeThemes,
+});
+---
+
+<div class="home-code" set:html={html} />

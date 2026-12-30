@@ -1,0 +1,223 @@
+/* The live examples in the docs. Colours come from Blume's tokens. */
+.example {
+  border: 2px solid var(--color-accent);
+  border-radius: 0.375rem;
+  color: var(--color-foreground);
+  display: grid;
+  gap: 1rem;
+  line-height: 1.5;
+  margin-block: 1.5rem;
+  padding: clamp(0.875rem, 2.5vw, 1.25rem);
+}
+
+.example p {
+  margin: 0;
+}
+
+.example__intro {
+  display: grid;
+  gap: 0.25rem;
+}
+
+.example__note {
+  color: var(--color-muted-foreground);
+  font-size: 0.875rem;
+}
+
+.example__columns {
+  display: grid;
+  gap: 1.25rem;
+  grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
+}
+
+.example__view {
+  background: var(--color-muted);
+  border-radius: 0.25rem;
+  height: 14rem;
+  overflow-y: auto;
+  padding: 0.875rem;
+  scrollbar-width: thin;
+}
+
+.example__view--tall {
+  height: 22rem;
+}
+
+.example__view:focus-visible,
+.example button:focus-visible {
+  outline: 3px solid var(--color-accent);
+  outline-offset: 2px;
+}
+
+.example__space {
+  align-items: center;
+  color: var(--color-muted-foreground);
+  display: flex;
+  font-size: 0.875rem;
+  justify-content: center;
+  text-align: center;
+}
+
+.example__rows {
+  display: grid;
+  gap: 0.5rem;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.example__rows li {
+  background: var(--color-background);
+  border-radius: 0.25rem;
+  font-size: 0.9375rem;
+  margin: 0;
+  padding: 0.75rem 0.875rem;
+}
+
+.example__card {
+  background: var(--color-background);
+  border-radius: 0.25rem;
+  display: grid;
+  gap: 0.375rem;
+  padding: 1rem;
+  transition:
+    background 0.25s,
+    color 0.25s;
+}
+
+.example__card[data-in-view="true"] {
+  background: var(--color-action);
+  color: var(--color-action-foreground);
+}
+
+.example__card[data-in-view="true"] .example__note {
+  color: inherit;
+}
+
+.example__card--target {
+  align-content: center;
+  margin-block: 0.5rem;
+  min-height: 9rem;
+}
+
+.example__card--reveal {
+  min-height: 9rem;
+  opacity: 0.35;
+  transform: translateY(2rem);
+  transition:
+    background 0.4s,
+    color 0.4s,
+    opacity 0.4s,
+    transform 0.5s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.example__card--reveal[data-in-view="true"] {
+  opacity: 1;
+  transform: none;
+}
+
+.example__picture {
+  aspect-ratio: 16 / 10;
+  background: color-mix(
+    in srgb,
+    var(--color-foreground) 12%,
+    var(--color-muted)
+  );
+  border-radius: 0.25rem;
+  overflow: hidden;
+}
+
+.example__picture img {
+  display: block;
+  height: 100%;
+  margin: 0;
+  object-fit: cover;
+  width: 100%;
+}
+
+.example__side {
+  align-content: center;
+  display: grid;
+  gap: 1.25rem;
+}
+
+.example fieldset {
+  border: 0;
+  margin: 0;
+  min-width: 0;
+  padding: 0;
+}
+
+.example legend {
+  font: 500 0.9375rem var(--blume-font-mono);
+  margin-bottom: 0.5rem;
+  padding: 0;
+}
+
+.example__choices {
+  display: grid;
+  gap: 0.5rem;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.example button {
+  border-radius: 0.25rem;
+  box-shadow: inset 0 0 0 2px currentColor;
+  color: var(--color-foreground);
+  cursor: pointer;
+  font-size: 0.9375rem;
+  font-weight: 600;
+  justify-self: start;
+  min-height: 2.75rem;
+  padding: 0 1rem;
+}
+
+.example__choices button {
+  justify-self: stretch;
+  padding: 0;
+}
+
+.example button[aria-pressed="true"] {
+  background: var(--color-action);
+  box-shadow: none;
+  color: var(--color-action-foreground);
+}
+
+.example__values {
+  display: grid;
+  font: 500 0.875rem / 1.6 var(--blume-font-mono);
+  gap: 0.25rem 1rem;
+  grid-template-columns: auto 1fr;
+  margin: 0;
+}
+
+.example__values dt {
+  color: var(--color-muted-foreground);
+}
+
+.example__values dd {
+  margin: 0;
+  text-align: right;
+}
+
+.example__status {
+  font-size: 0.9375rem;
+  font-weight: 600;
+}
+
+@media (width < 40rem) {
+  .example__columns {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .example__view--tall {
+    height: 17rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .example__card,
+  .example__card--reveal {
+    transition: none;
+  }
+}

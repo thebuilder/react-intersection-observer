@@ -52,7 +52,7 @@ The hook above uses the browser viewport. This demo adds a custom scroll root an
 - **Shared observer instances.** Targets that use the same options share one `IntersectionObserver`, so observing hundreds of elements is cheap.
 - **Types in the package.** Hooks, components, options, and entries are typed. There is no `@types` package to install.
 - **Two test layers.** `react-intersection-observer/test-utils` drives deterministic transitions, and [Browser Mode](/testing/browser-mode) runs the browser's own observer.
-- **Separate entry points.** Import only `useInView` and the rest is tree shaken away, around 1.15kB gzipped.
+- **Separate entry points.** Import only `useInView` and the rest is tree shaken away. It is under 1.4 kB, minified and compressed.
 
 ## Where to go next
 
