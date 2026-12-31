@@ -1,0 +1,98 @@
+---
+title: Troubleshooting
+description: Fix a ref that never comes into view, a rootMargin that does nothing, and an element that flickers.
+---
+
+## `inView` never becomes true
+
+Check the target first:
+
+- **It renders without waiting for `inView`.** If the element with the `ref` only appears once `inView` is true, there is nothing to observe. Put the `ref` on a wrapper that always renders.
+- **It has a box.** An element with `hidden`, `display: none` or `display: contents` never intersects.
+- **The `ref` reaches a DOM element.** A custom component has to pass it on.
+
+Then check the threshold. `threshold: 1` needs the whole element in view at once, so a target taller than the viewport never gets there. The same goes for `0.5` when the target is more than twice as tall. Leave `threshold` at `0` and use a negative `rootMargin` to wait until the element is well inside:
+
+```tsx
+// True while the element crosses the middle of the viewport.
+useInView({ rootMargin: "-50% 0px" });
+```
+
+The specification measures percentages against the width of the root. Browsers use its height for the top and bottom margins, so this is the middle on every screen.
+
+If `threshold: 1` works on some screens and not on others, rounding can keep the ratio just below `1`. Try `0.9`.
+
+## `rootMargin` does nothing
+
+**The unit is wrong.** `rootMargin` takes pixels and percentages. `"200"`, `"1rem"` and `"10vh"` throw an error.
+
+**The page is in an iframe.** Online editors, Storybook and Vitest Browser Mode show your code in one. A positive `rootMargin` does nothing there unless you name the root:
+
+```tsx
+useInView({
+  root: typeof document === "undefined" ? null : document,
+  rootMargin: "200px 0px",
+});
+```
+
+**The target is in a scroll container.** `rootMargin` grows the viewport, but the container still clips the target. Pass the container as [`root`](/api/configuration#choose-where-to-observe), or grow the containers in between with `scrollMargin`.
+
+## `inView` is false on the first render
+
+The observer needs an element, so it can only report after the first render. If the element starts in view, set `initialInView: true`, and the first render is already right:
+
+```tsx
+useInView({ initialInView: true });
+```
+
+If it turns out to be out of view, `inView` then changes to false.
+
+## `inView` flickers between true and false
+
+The state change is moving the target. Say a bar appears when `inView` turns false. The bar pushes the target back into view, `inView` turns true, the bar goes away, and it starts over.
+
+Keep the layout the same in both states:
+
+- Reserve the space, or show the bar with `position: fixed`.
+- Animate a child, and observe a wrapper that stays still. An element that moves with `transform` can move itself out of view.
+- Use `triggerOnce` if you only need the first time.
+
+## Use several refs on one element
+
+Combine them in one `useCallback`. This works for your own ref, and for two hooks with different options:
+
+```tsx
+import { useCallback, useRef } from "react";
+import { useInView } from "react-intersection-observer";
+
+export function Article() {
+  const own = useRef<HTMLElement | null>(null);
+  const { ref: startRef, inView: started } = useInView();
+  const { ref: halfRef, inView: halfway } = useInView({ threshold: 0.5 });
+
+  const setRefs = useCallback(
+    (node: HTMLElement | null) => {
+      own.current = node;
+      startRef(node);
+      halfRef(node);
+    },
+    [startRef, halfRef],
+  );
+
+  return (
+    <article ref={setRefs}>
+      {started ? "Started" : "Waiting"}, {halfway ? "halfway" : "not halfway"}
+    </article>
+  );
+}
+```
+
+Without `useCallback` the function is new on every render. The element is then observed again, which updates the state, and the component renders in a loop for as long as the element is in view.
+
+## Next.js says the component needs `"use client"`
+
+Hooks only run in Client Components. Put `"use client"` at the top of the file that calls `useInView` or `useOnInView`, or that passes a function to `<InView>`. The rest of the page can stay on the server.
+
+## `inView` never changes in tests
+
+`jsdom` has no `IntersectionObserver`, so the hooks throw. `happy-dom` has one that never reports anything. [Use the mock](/testing/mocking-intersections), or [run the test in a browser](/testing/browser-mode).

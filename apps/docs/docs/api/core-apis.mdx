@@ -8,11 +8,11 @@ description: Choose and use the three React APIs for observing elements.
 | API | Use it when | What it returns |
 | --- | --- | --- |
 | `useInView` | Visibility affects rendered output. | A callback `ref`, `inView`, and the latest `entry`. |
-| `useOnInView` | You need an effect without a hook-owned state update. | A callback `ref` and your `(inView, entry)` callback. |
+| `useOnInView` | You want a callback without a re-render. | A callback `ref`. |
 | `<InView>` | Render props or a wrapper component fit the composition. | Render-prop fields, or a generated wrapper for plain children. |
 
 :::note[Initial notification]
-All three APIs suppress the observer's first `false` result. `initialInView` sets the starting state and changes how that first notification is handled. Every enter and leave transition after it reports both `true` and `false`.
+If the target starts out of view, all three APIs skip that first `false`. Set `initialInView`, to `true` or `false`, and it is reported. After that, you hear about every change in both directions. `useOnInView` doesn't report `false` when the element unmounts.
 :::
 
 There is also a low-level [`observe`](#low-level-observe) function for code that already owns a DOM element.
@@ -23,7 +23,7 @@ There is also a low-level [`observe`](#low-level-observe) function for code that
 - [Start work before the target reaches the viewport](/api/configuration#choose-when-it-counts-as-visible) with `rootMargin`.
 - [Require a meaningful amount of content to be visible](/api/configuration#choose-when-it-counts-as-visible) with `threshold`.
 - [Observe inside a scrolling container](/api/configuration#choose-where-to-observe) with `root`.
-- Use [`useOnInView`](#useoninview) for analytics or prefetching that should not create a hook-owned re-render.
+- Use [`useOnInView`](#useoninview) for analytics or prefetching, without a re-render.
 
 ## `useInView`
 
@@ -146,4 +146,4 @@ stop();
 - When an observed node is removed and later replaced, the hook resets to `initialInView`, unless `triggerOnce` or `skip` prevents the reset.
 - `entry` is `undefined` before the first accepted notification, and again after an observed node resets.
 
-See [Configuration](/api/configuration) for every option and [Testing](/testing) for deterministic observer transitions.
+See [Observer options](/api/configuration) for every option, and [Mock intersections](/testing/mocking-intersections) for tests.

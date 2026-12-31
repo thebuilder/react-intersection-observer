@@ -3,7 +3,7 @@ title: Mock intersections
 description: Drive deterministic observer callbacks and thresholds in Vitest, Jest, or another DOM-capable test runner.
 ---
 
-Use `react-intersection-observer/test-utils` when the assertion is about a callback, state transition, or threshold branch rather than real layout. The utilities replace `window.IntersectionObserver`, remember which elements each mock observer watches, and let a helper deliver controlled entries to the registered callback.
+Use `react-intersection-observer/test-utils` when the assertion is about a callback, state transition, or threshold branch rather than real layout. The utilities replace `window.IntersectionObserver`, remember which elements each mock observer watches, and let a helper deliver controlled entries to the registered callback. To prove real scrolling and layout, use [Browser Mode](/testing/browser-mode).
 
 ## Set up the mock
 
@@ -44,7 +44,7 @@ module.exports = {
 
 </CodeGroup>
 
-The mock does not care which runner you use. Jest is not tied to `jsdom`, and Vitest works with either `jsdom` or `happy-dom`. In a mixed Vitest suite, keep this setup in a `dom` project so it never reaches the [Browser Mode](/testing/browser-mode) tests.
+The mock does not care which runner you use. Jest is not tied to `jsdom`, and Vitest works with either `jsdom` or `happy-dom`. To use it next to Browser Mode, [give each its own project](/testing/browser-mode#use-it-next-to-mocked-tests).
 
 ### Manual setup without globals
 
@@ -53,6 +53,7 @@ If your runner does not expose global test APIs, or you prefer importing them, r
 <CodeGroup>
 
 ```ts Vitest
+import { cleanup } from "@testing-library/react";
 import { afterEach, beforeEach, vi } from "vitest";
 import {
   resetIntersectionMocking,
@@ -60,10 +61,14 @@ import {
 } from "react-intersection-observer/test-utils";
 
 beforeEach(() => setupIntersectionMocking(vi.fn));
-afterEach(resetIntersectionMocking);
+afterEach(() => {
+  cleanup();
+  resetIntersectionMocking();
+});
 ```
 
 ```ts Jest
+import { cleanup } from "@testing-library/react";
 import { afterEach, beforeEach, jest } from "@jest/globals";
 import {
   resetIntersectionMocking,
@@ -71,10 +76,15 @@ import {
 } from "react-intersection-observer/test-utils";
 
 beforeEach(() => setupIntersectionMocking(jest.fn));
-afterEach(resetIntersectionMocking);
+afterEach(() => {
+  cleanup();
+  resetIntersectionMocking();
+});
 ```
 
 </CodeGroup>
+
+Testing Library also relies on those globals. Without them it leaves components mounted between tests, which is why the setup calls `cleanup`. It doesn't wrap updates in `act` either, so do that when you check what rendered: `act(() => mockAllIsIntersecting(true))`.
 
 ## Drive a transition
 
@@ -105,14 +115,14 @@ test("ignores the initial false notification", () => {
 
 Pass a boolean to enter or leave. A number selects which of the configured thresholds the observer has crossed, and the mock reports the highest crossed one as `entry.intersectionRatio`. Assert against the thresholds you configured.
 
-These examples work the same in Vitest and Jest. Switch to [Browser Mode](/testing/browser-mode) when a test has to prove real browser behavior.
+In Jest, use `jest.fn` instead of `vi.fn`.
 
 ## Utilities
 
 | Utility | Use |
 | --- | --- |
 | `mockAllIsIntersecting(value)` | Trigger every observed element. |
-| `mockIsIntersecting(element, value)` | Trigger one observed element. |
+| `mockIsIntersecting(element, value)` | Trigger one observed element. If several hooks share the element, only the first one hears it. It throws once `triggerOnce` has stopped observing. |
 | `intersectionMockInstance(element)` | Inspect the mock observer for an element. |
 | `setupIntersectionMocking(mockFn)` | Install the mock yourself with `vi.fn`, `jest.fn`, or a compatible factory. |
 | `resetIntersectionMocking()` | Clear observed elements and mock calls between tests. |

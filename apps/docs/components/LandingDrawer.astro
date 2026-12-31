@@ -1,0 +1,47 @@
+---
+// The phone menu of the landing page, with the docs in it. Blume's PageLayout
+// only lists the tabs there, and takes no slot overrides. `landing-drawer.ts`
+// puts this in the place of the DrawerSwitchers at the top of that menu. It
+// writes the tabs and pages the way the docs pages do, and hides the tabs below.
+import data from "blume:data";
+import { withMountedBase } from "blume/components/islands/base-path.ts";
+import DrawerSwitchers from "blume/components/layout/DrawerSwitchers.astro";
+import NavTree from "blume/components/layout/NavTree.astro";
+import {
+  currentTabForRoute,
+  sidebarForRoute,
+} from "blume/components/layout/nav-utils.ts";
+
+const { route } = Astro.props;
+const { root, sidebar, tabs } = data.navigation;
+const activeTab = currentTabForRoute(tabs, route, root);
+const pages = sidebarForRoute(sidebar, tabs, route, root);
+---
+
+<DrawerSwitchers {...Astro.props} />
+<div data-landing-drawer>
+  <nav aria-label="Sections" class="mb-4 border-border border-b pb-4">
+    <ul class="m-0 list-none p-0">
+      {
+        tabs.map((tab) => (
+          <li>
+            <a
+              aria-current={tab === activeTab ? "true" : undefined}
+              class="flex items-center gap-2 rounded-[0.65rem] px-2.5 py-1.5 font-medium text-muted-foreground text-sm transition-colors hover:bg-muted hover:text-foreground"
+              href={withMountedBase(tab.href ?? tab.path)}
+            >
+              {tab.label}
+            </a>
+          </li>
+        ))
+      }
+    </ul>
+  </nav>
+  <nav aria-label="Pages"><NavTree currentRoute={route} items={pages} /></nav>
+</div>
+
+<style is:global>
+  [data-landing-drawer] ~ nav {
+    display: none;
+  }
+</style>

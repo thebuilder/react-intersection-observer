@@ -1,429 +1,93 @@
 import { useState } from "react";
 import { useInView } from "react-intersection-observer";
+import "./demo.css";
 import RecipeDemo, { type Recipe } from "./RecipeDemo";
 
 export const client = "load";
 
 const thresholds = [0, 0.5, 1] as const;
+const before = ["Atlas", "Beacon", "Current", "Drift", "Ember", "Field"];
+const after = ["Glow", "Harbor", "Inlet", "Juniper"];
 
 export default function ObserverDemo({ recipe }: { recipe?: Recipe }) {
   return recipe ? <RecipeDemo recipe={recipe} /> : <LiveObserverDemo />;
 }
 
 function LiveObserverDemo() {
-  const [root, setRoot] = useState<HTMLDivElement | null>(null);
+  const [root, setRoot] = useState<HTMLElement | null>(null);
   const [threshold, setThreshold] = useState<(typeof thresholds)[number]>(0.5);
-  const { entry, inView, ref } = useInView({
-    root,
-    threshold,
-  });
-  const ratio = entry?.intersectionRatio.toFixed(2) ?? "n/a";
+  const { entry, inView, ref } = useInView({ root, threshold });
 
   return (
     <section
       aria-label="Interactive intersection observer demo"
-      style={{
-        background:
-          "linear-gradient(135deg, color-mix(in srgb, var(--blume-accent) 12%, var(--color-background)), var(--color-background) 48%)",
-        border:
-          "1px solid color-mix(in srgb, var(--color-foreground) 18%, transparent)",
-        borderRadius: "1rem",
-        overflow: "hidden",
-      }}
+      className="example not-prose"
     >
-      <div style={{ padding: "1rem 1rem 0" }}>
-        <strong style={{ fontSize: "1.125rem" }}>
-          See when an element becomes visible
-        </strong>
-      </div>
-
-      <div
-        style={{
-          display: "grid",
-          gap: "1rem",
-          gridTemplateColumns:
-            "repeat(auto-fit, minmax(min(100%, 15rem), 1fr))",
-          padding: "1rem",
-        }}
-      >
+      <p className="example__intro">
+        <strong>Scroll the list until the card is in view</strong>
+        <span className="example__note">
+          The list is the root, so only what it shows counts.
+        </span>
+      </p>
+      <div className="example__columns">
         <section
-          aria-label="Scrollable feed. Scroll to reveal the feature card."
-          className="observer-demo-feed"
+          aria-label="Scrollable list with the observed card in it"
+          className="example__view example__view--tall"
           ref={setRoot}
-          style={{
-            background:
-              "color-mix(in srgb, var(--color-foreground) 3%, transparent)",
-            alignSelf: "stretch",
-            blockSize: "27rem",
-            border:
-              "1px solid color-mix(in srgb, var(--color-foreground) 18%, transparent)",
-            borderRadius: "0.75rem",
-            overflowY: "auto",
-            padding: "0.75rem",
-          }}
           // biome-ignore lint/a11y/noNoninteractiveTabindex: A labelled custom scroll viewport needs keyboard focus.
           tabIndex={0}
         >
-          <div
-            style={{
-              background: "var(--color-background)",
-              border:
-                "1px solid color-mix(in srgb, var(--color-foreground) 14%, transparent)",
-              borderRadius: "0.45rem",
-              color: "var(--color-muted-foreground)",
-              fontSize: "0.75rem",
-              fontWeight: 700,
-              letterSpacing: "0.03em",
-              margin: "0.1rem 0 0.4rem",
-              padding: "0.5rem 0.6rem",
-            }}
-          >
-            Step 2 · Scroll this panel to reveal the observed card ↓
-          </div>
-          <FeedTeaser label="Feed item 1" tone="warm" />
-          <FeedTeaser label="Feed item 2" tone="cool" />
-          <FeedTeaser label="Feed item 3" tone="warm" />
-          <FeedTeaser label="Feed item 4" tone="cool" />
-          <FeedTeaser label="Feed item 5" tone="warm" />
-          <FeedTeaser label="Feed item 6" tone="cool" />
-
+          <Rows items={before} />
           <article
+            className="example__card example__card--target"
+            data-in-view={inView}
             ref={ref}
-            style={{
-              background: inView
-                ? "linear-gradient(135deg, #28234a, #1f3d57)"
-                : "var(--blume-muted)",
-              border: inView
-                ? "1px solid color-mix(in srgb, #a78bfa 58%, transparent)"
-                : "1px solid color-mix(in srgb, var(--color-foreground) 12%, transparent)",
-              borderRadius: "0.65rem",
-              color: inView ? "#f8fafc" : "var(--color-foreground)",
-              display: "grid",
-              gap: "0.65rem",
-              minBlockSize: "9.5rem",
-              padding: "0.9rem",
-              transition:
-                "background 180ms ease, border-color 180ms ease, color 180ms ease",
-            }}
           >
-            <div
-              style={{
-                alignItems: "center",
-                display: "flex",
-                justifyContent: "space-between",
-              }}
-            >
-              <span
-                style={{
-                  background: inView
-                    ? "rgb(221 214 254 / 0.18)"
-                    : "var(--color-background)",
-                  border: inView
-                    ? "1px solid rgb(221 214 254 / 0.38)"
-                    : "1px solid color-mix(in srgb, var(--color-foreground) 14%, transparent)",
-                  borderRadius: "999px",
-                  color: inView ? "#ede9fe" : "var(--color-muted-foreground)",
-                  fontSize: "0.75rem",
-                  fontWeight: 700,
-                  padding: "0.25rem 0.5rem",
-                }}
-              >
-                {inView ? "Loaded" : "Queued"}
-              </span>
-              <span
-                style={{
-                  color: inView ? "#c4b5fd" : "var(--color-muted-foreground)",
-                  fontSize: "0.75rem",
-                  fontWeight: 600,
-                }}
-              >
-                {inView ? "Threshold reached" : "Watching"}
-              </span>
-            </div>
-
-            <div>
-              <strong
-                style={{
-                  color: inView ? "#f8fafc" : "var(--color-foreground)",
-                  display: "block",
-                  fontSize: "1.05rem",
-                  lineHeight: 1.3,
-                }}
-              >
-                {inView ? "Feature card is ready" : "Feature card is waiting"}
-              </strong>
-              <p
-                style={{
-                  color: inView ? "#d8d2ff" : "var(--color-muted-foreground)",
-                  fontSize: "0.875rem",
-                  lineHeight: 1.5,
-                  margin: "0.5rem 0 0",
-                }}
-              >
-                {inView
-                  ? "The observer crossed the selected threshold."
-                  : "Scroll until enough of this card is visible."}
-              </p>
-            </div>
-
-            <div
-              style={{
-                alignItems: "center",
-                color: inView ? "#c4b5fd" : "var(--color-muted-foreground)",
-                display: "flex",
-                fontSize: "0.75rem",
-                fontWeight: 600,
-                gap: "0.4rem",
-                marginTop: "auto",
-              }}
-            >
-              <span
-                aria-hidden="true"
-                style={{
-                  background: inView
-                    ? "#a78bfa"
-                    : "var(--color-muted-foreground)",
-                  blockSize: "0.4rem",
-                  borderRadius: "999px",
-                  inlineSize: "0.4rem",
-                }}
-              />
-              {inView ? "Ready to reveal" : "Waiting for visibility"}
-            </div>
+            <strong>{inView ? "In view" : "Waiting"}</strong>
+            <span className="example__note">This card has the ref.</span>
           </article>
-
-          <FeedTeaser label="Feed item 7" tone="cool" />
-          <FeedTeaser label="Feed item 8" tone="warm" />
-          <FeedTeaser label="Feed item 9" tone="cool" />
+          <Rows items={after} />
         </section>
 
-        <aside
-          style={{
-            alignContent: "start",
-            background:
-              "color-mix(in srgb, var(--color-foreground) 5%, transparent)",
-            border:
-              "1px solid color-mix(in srgb, var(--color-foreground) 18%, transparent)",
-            borderRadius: "0.75rem",
-            display: "grid",
-            gap: "1rem",
-            order: -1,
-            padding: "1rem",
-          }}
-        >
-          <div>
-            <div
-              style={{
-                color: "var(--color-muted-foreground)",
-                fontSize: "0.75rem",
-              }}
-            >
-              Step 1 · Choose a trigger point
-            </div>
-            <div
-              style={{ display: "flex", gap: "0.4rem", marginTop: "0.5rem" }}
-            >
+        <div className="example__side">
+          <fieldset>
+            <legend>threshold</legend>
+            <div className="example__choices">
               {thresholds.map((value) => (
-                <ThresholdButton
+                <button
+                  aria-label={`${value}: ${value === 0 ? "any part" : `${value * 100}%`} of the card is visible`}
+                  aria-pressed={threshold === value}
                   key={value}
-                  onSelect={setThreshold}
-                  selected={threshold === value}
-                  value={value}
-                />
+                  onClick={() => setThreshold(value)}
+                  type="button"
+                >
+                  {value}
+                </button>
               ))}
             </div>
-          </div>
-
-          <div>
-            <div
-              style={{
-                color: "var(--color-muted-foreground)",
-                fontSize: "0.75rem",
-              }}
-            >
-              Live result
-            </div>
-            <div
-              aria-atomic="true"
-              aria-live="polite"
-              style={{
-                alignItems: "center",
-                display: "flex",
-                fontSize: "1.15rem",
-                fontWeight: 700,
-                gap: "0.5rem",
-                marginTop: "0.4rem",
-              }}
-            >
-              <span
-                aria-hidden="true"
-                style={{
-                  background: inView
-                    ? "#34d399"
-                    : "var(--color-muted-foreground)",
-                  blockSize: "0.65rem",
-                  borderRadius: "999px",
-                  inlineSize: "0.65rem",
-                }}
-              />
-              {inView ? "In view" : "Waiting"}
-            </div>
-          </div>
-
-          <div
-            style={{
-              borderTop:
-                "1px solid color-mix(in srgb, var(--color-foreground) 18%, transparent)",
-              display: "grid",
-              gap: "0.45rem",
-              paddingTop: "0.85rem",
-            }}
-          >
-            <Signal label="intersectionRatio" value={ratio} />
-            <Signal label="trigger" value={`threshold ${threshold}`} />
-            <Signal label="target" value="feature card" />
-          </div>
-
-          <div
-            style={{
-              borderTop:
-                "1px solid color-mix(in srgb, var(--color-foreground) 18%, transparent)",
-              display: "grid",
-              gap: "0.45rem",
-              paddingTop: "0.85rem",
-            }}
-          >
-            <span
-              style={{
-                color: "var(--color-muted-foreground)",
-                fontSize: "0.75rem",
-              }}
-            >
-              Hook setup
-            </span>
-            <code
-              style={{
-                background: "var(--color-background)",
-                border:
-                  "1px solid color-mix(in srgb, var(--color-foreground) 14%, transparent)",
-                borderRadius: "0.4rem",
-                fontSize: "0.75rem",
-                padding: "0.55rem 0.6rem",
-              }}
-            >
-              {`useInView({ root, threshold: ${threshold} })`}
-            </code>
-            <span
-              style={{
-                color: "var(--color-muted-foreground)",
-                fontSize: "0.75rem",
-              }}
-            >
-              The feed panel is this demo&apos;s custom root.
-            </span>
-          </div>
-        </aside>
+          </fieldset>
+          <dl className="example__values">
+            <dt>inView</dt>
+            <dd aria-live="polite">{String(inView)}</dd>
+            <dt>intersectionRatio</dt>
+            <dd>{entry?.intersectionRatio.toFixed(2) ?? "undefined"}</dd>
+          </dl>
+          <p className="example__note">
+            The ratio comes with the observer&apos;s last update, so it
+            doesn&apos;t follow every scroll.
+          </p>
+        </div>
       </div>
-
-      <style>{`
-        @media (max-width: 42rem) {
-          .observer-demo-feed {
-            block-size: 18rem !important;
-          }
-        }
-      `}</style>
     </section>
   );
 }
 
-function ThresholdButton({
-  onSelect,
-  selected,
-  value,
-}: {
-  onSelect: (value: (typeof thresholds)[number]) => void;
-  selected: boolean;
-  value: (typeof thresholds)[number];
-}) {
+function Rows({ items }: { items: string[] }) {
   return (
-    <button
-      aria-label={`Trigger when ${value === 0 ? "any part" : `${value * 100}%`} of the card is visible`}
-      aria-pressed={selected}
-      onClick={() => onSelect(value)}
-      style={{
-        background: selected
-          ? "var(--blume-action)"
-          : "var(--color-background)",
-        border: selected
-          ? "1px solid color-mix(in srgb, var(--blume-action) 72%, var(--color-foreground))"
-          : "1px solid color-mix(in srgb, var(--color-foreground) 24%, transparent)",
-        borderRadius: "0.4rem",
-        color: selected
-          ? "var(--blume-action-foreground)"
-          : "var(--color-foreground)",
-        cursor: "pointer",
-        flex: 1,
-        font: "inherit",
-        fontWeight: selected ? 700 : 500,
-        padding: "0.55rem 0.2rem",
-      }}
-      type="button"
-    >
-      {value === 0 ? "Any" : `${value * 100}%`}
-    </button>
-  );
-}
-
-function FeedTeaser({ label, tone }: { label: string; tone: "cool" | "warm" }) {
-  return (
-    <div
-      style={{
-        alignItems: "center",
-        display: "flex",
-        gap: "0.75rem",
-        padding: "0.75rem 0.25rem",
-      }}
-    >
-      <div
-        aria-hidden="true"
-        style={{
-          background:
-            tone === "warm"
-              ? "linear-gradient(135deg, #fbbf24, #fb7185)"
-              : "linear-gradient(135deg, #38bdf8, #818cf8)",
-          blockSize: "2.75rem",
-          borderRadius: "0.45rem",
-          inlineSize: "2.75rem",
-        }}
-      />
-      <div>
-        <strong style={{ display: "block", fontSize: "0.875rem" }}>
-          {label}
-        </strong>
-        <span
-          style={{
-            color: "var(--color-muted-foreground)",
-            fontSize: "0.75rem",
-          }}
-        >
-          A small feed item
-        </span>
-      </div>
-    </div>
-  );
-}
-
-function Signal({ label, value }: { label: string; value: string }) {
-  return (
-    <div
-      style={{
-        display: "flex",
-        fontSize: "0.75rem",
-        justifyContent: "space-between",
-      }}
-    >
-      <span style={{ color: "var(--color-muted-foreground)" }}>{label}</span>
-      <strong>{value}</strong>
-    </div>
+    <ul className="example__rows">
+      {items.map((item) => (
+        <li key={item}>{item}</li>
+      ))}
+    </ul>
   );
 }

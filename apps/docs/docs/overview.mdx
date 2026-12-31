@@ -1,17 +1,17 @@
 ---
 title: Overview
 seo:
-  description: React hooks and components that tell you when an element enters or leaves the viewport or a scroll container.
+  description: React hooks and a component that tell you when an element enters or leaves the viewport or a scroll container.
 sidebar:
   label: Overview
   order: 0
 ---
 
 <p class="text-lg text-muted-foreground">
-  A React implementation of the <a href="https://developer.mozilla.org/en-US/docs/Web/API/Intersection_Observer_API">Intersection Observer API</a> that tells you when an element enters or leaves the viewport. Use <a href="/api/core-apis#useinview">hooks</a> for React state or effects, or <a href="/api/core-apis#inview">&lt;InView&gt;</a> for render props and plain children.
+  React hooks and a component for the <a href="https://developer.mozilla.org/en-US/docs/Web/API/Intersection_Observer_API">Intersection Observer API</a>. They tell you when an element enters or leaves the viewport. Use the <a href="/api/core-apis#useinview">hooks</a> for React state or effects, or <a href="/api/core-apis#inview">&lt;InView&gt;</a> for render props and plain children.
 </p>
 
-Use it to [lazy-load content](/guides/recipes#lazy-image-loading), trigger [scroll-based animations](/guides/recipes#scroll-triggered-animation), [track impressions](/guides/recipes#track-an-impression), prefetch data, highlight visible sections, and [load more results](/guides/recipes#infinite-scrolling).
+Use it to [load components when they are needed](/guides/recipes#load-a-component-when-it-is-close), trigger [scroll-based animations](/guides/recipes#scroll-triggered-animation), [track impressions](/guides/recipes#track-an-impression), prefetch data, highlight visible sections, and [load more results](/guides/recipes#infinite-scrolling).
 
 ## Install
 
@@ -33,30 +33,31 @@ Attach `ref` to an element and use `inView` in the render. The browser viewport 
 
 `entry` is the latest observer result, so read geometry from it. It stays `undefined` until the browser delivers the first accepted notification.
 
-## Choose an API
-
-| When you need to | Use | Why |
-| --- | --- | --- |
-| Change what a component renders | [`useInView`](/api/core-apis#useinview) | Returns a `ref`, `inView`, and the latest `entry`. |
-| Run an impression, prefetch, or analytics callback | [`useOnInView`](/api/core-apis#useoninview) | Calls your callback without a hook-owned state update. |
-| Keep observation close to render props or a wrapper | [`<InView>`](/api/core-apis#inview) | Provides render props and supports plain children. |
+Elements with the same options share one observer, so you can use it on every row of a long list.
 
 ## Try it
 
-The hook above uses the browser viewport. This demo adds a custom scroll root and a threshold, so you can see how options change the same `inView` state.
+This demo scrolls inside its own box and has a threshold, so you can see how the options change `inView`.
 
 <ObserverDemo />
 
-## What you get
+## Choose an API
 
-- **Shared observer instances.** Targets that use the same options share one `IntersectionObserver`, so observing hundreds of elements is cheap.
-- **Types in the package.** Hooks, components, options, and entries are typed. There is no `@types` package to install.
-- **Two test layers.** `react-intersection-observer/test-utils` drives deterministic transitions, and [Browser Mode](/testing/browser-mode) runs the browser's own observer.
-- **Separate entry points.** Import only `useInView` and the rest is tree shaken away, around 1.15kB gzipped.
+Start with [`useInView`](/api/core-apis#useinview). Use [`useOnInView`](/api/core-apis#useoninview) when nothing on screen has to change, such as for tracking an impression. Use [`<InView>`](/api/core-apis#inview) when you prefer render props or a wrapper element.
+
+## Use it with an agent
+
+Install [the skill](/skill.md) to point a coding agent to the right page of the docs:
+
+```sh
+npx skills add thebuilder/react-intersection-observer
+```
 
 ## Where to go next
 
-- [Core APIs](/api/core-apis) covers the full contracts and return values.
+- [Core APIs](/api/core-apis) covers both hooks and the component.
 - [Observer options](/api/configuration) covers thresholds, margins, and scroll containers.
-- [Recipes](/guides/recipes) builds lazy loading, reveals, impressions, and infinite lists.
-- [Testing](/testing) covers verification, and [SSR and fallbacks](/guides/ssr) covers server rendering.
+- [Recipes](/guides/recipes) builds on-demand loading, reveals, impressions, and infinite lists.
+- [SSR and fallbacks](/guides/ssr) covers server rendering and old browsers.
+- [Troubleshooting](/guides/troubleshooting) covers what usually goes wrong.
+- [Mock intersections](/testing/mocking-intersections) and [Browser Mode](/testing/browser-mode) cover testing.

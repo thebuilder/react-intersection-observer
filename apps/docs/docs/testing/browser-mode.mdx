@@ -5,11 +5,9 @@ description: Use Vitest Browser Mode to test real scrolling, layout, focus, and 
 
 Vitest Browser Mode runs your component test in a real browser instead of a simulated DOM. The test gets real viewport geometry, CSS layout, scrolling, focus, and the browser's own `IntersectionObserver`.
 
-Use it when the browser is part of what you need to prove. An element entering a scroll container, a `rootMargin` starting work early, a layout change moving a target, the native observer delivering an update: none of those are provable against a fake DOM.
+Use it when the browser is part of what you need to prove. An element entering a scroll container, a `rootMargin` starting work early, a layout change moving a target, the native observer delivering an update: a fake DOM can't test any of these.
 
-## Keep Browser Mode separate from mocked DOM tests
-
-Run Browser Mode tests in a Chromium browser project, separate from the `happy-dom` or `jsdom` tests that load `react-intersection-observer/test-utils`. The native observer has to stay in place, or the test proves nothing about scrolling, layout, or observer delivery.
+Do not load `react-intersection-observer/test-utils` in these tests. Its mock replaces the native observer. For a callback or threshold branch that does not need real geometry, [mock intersections](/testing/mocking-intersections) instead.
 
 ## Install and configure Browser Mode
 
@@ -41,8 +39,6 @@ export default defineConfig({
 
 Run the browser tests with your normal Vitest command. For CI, add `headless: true` inside `browser`. Without it, Vitest opens its browser UI, which is what you want locally.
 
-If the repository also has deterministic DOM tests, add Browser Mode as one named project. The [testing overview](/testing) covers that layout.
-
 ## Test a real scroll transition
 
 Use [Vitest's React Browser API](https://vitest.dev/api/browser/react) to render components and make retriable assertions in the browser. This example proves both sides of the interaction. The target starts outside the viewport, and only becomes visible after real scrolling changes the layout.
@@ -65,7 +61,7 @@ function RevealOnScroll() {
 test("updates when the target scrolls into the viewport", async () => {
   const screen = await render(
     <>
-      <div style={{ height: window.innerHeight }} />
+      <div style={{ height: window.innerHeight + 100 }} />
       <RevealOnScroll />
       <div style={{ height: window.innerHeight }} />
     </>,
@@ -84,8 +80,41 @@ test("updates when the target scrolls into the viewport", async () => {
 
 `expect.element` retries in the browser, so the final assertion waits for the observer callback instead of guessing at a timer value.
 
-## Keep the native observer native
+## Use it next to mocked tests
 
-Do not import `react-intersection-observer/test-utils` in Browser Mode setup. Its mock replaces the browser API, and the test stops proving anything about scrolling, layout, or native observer delivery.
+If you also have tests that use the mock, give each kind its own project. The mock then never reaches the browser tests:
 
-For a callback or threshold branch that does not need real geometry, use [mock intersections](/testing/mocking-intersections). That guide covers `happy-dom`, `jsdom`, Jest, Vitest, and both automatic and manual setup.
+```ts
+// vitest.config.ts
+import { playwright } from "@vitest/browser-playwright";
+import { defineConfig } from "vitest/config";
+
+export default defineConfig({
+  test: {
+    projects: [
+      {
+        test: {
+          name: "dom",
+          globals: true,
+          environment: "happy-dom",
+          include: ["src/**/*.dom.test.{ts,tsx}"],
+          setupFiles: ["./test/setup.ts"],
+        },
+      },
+      {
+        test: {
+          name: "browser",
+          include: ["src/**/*.browser.test.{ts,tsx}"],
+          browser: {
+            enabled: true,
+            provider: playwright(),
+            instances: [{ browser: "chromium" }],
+          },
+        },
+      },
+    ],
+  },
+});
+```
+
+`test/setup.ts` holds the [mock's setup](/testing/mocking-intersections#set-up-the-mock).

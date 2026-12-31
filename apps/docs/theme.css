@@ -1,23 +1,107 @@
-@media (max-width: 29.999rem) {
-  [data-docs-logo] {
-    flex: none;
-  }
-
-  [data-docs-logo-mobile] {
-    display: inline-flex;
-  }
+/*
+ * The two colourways as Blume tokens. theme/palette.ts holds the same values
+ * for the scene, the code themes and the share images. Keep the two in step.
+ */
+:root {
+  --blume-background: #f4f2fb;
+  --blume-foreground: #1e1833;
+  --blume-muted: #eae6f6;
+  --blume-muted-foreground: #453d60;
+  --blume-border: #d3cee2;
+  --blume-accent: #6650cc;
+  --blume-accent-foreground: #ffffff;
+  --blume-action: #5a43bd;
+  --blume-action-foreground: #ffffff;
+  --blume-code-background: #eae6f6;
 }
 
-[data-docs-logo] path[stroke="#000"] {
+:root[data-theme="dark"] {
+  --blume-background: #0f0c17;
+  --blume-foreground: #f6f4ff;
+  --blume-muted: #1c172b;
+  --blume-muted-foreground: #c2bcd4;
+  --blume-border: #2b263a;
+  --blume-accent: #a493f5;
+  --blume-accent-foreground: #15121e;
+  --blume-action: #a493f5;
+  --blume-action-foreground: #15121e;
+  --blume-code-background: #181325;
+}
+
+/* Blume's heading tracking is set for Inter, and is too tight for this face. */
+h1,
+h2,
+h3,
+h4,
+h5,
+h6 {
+  letter-spacing: -0.03em;
+}
+
+/* Code sits on its own surface instead of inside a frame. Blume clears the
+   highlighter's inline background with !important, so this has to match it. */
+.prose pre.astro-code,
+.prose blume-tabs {
+  /* biome-ignore lint/complexity/noImportantStyles: See above. */
+  background: var(--blume-code-background) !important;
+  border-color: transparent;
+}
+
+.prose blume-tabs pre.astro-code {
+  /* biome-ignore lint/complexity/noImportantStyles: See above. */
+  background: none !important;
+}
+
+/* Tables are ruled rows, level with the text around them. */
+.blume-table-scroll {
+  border: 0;
+  border-block: 1px solid var(--blume-border);
+  border-radius: 0;
+}
+
+.blume-table-scroll :is(th, td):first-child {
+  padding-inline-start: 0;
+}
+
+.prose :where(table) {
+  font-size: 0.875rem;
+  min-width: 34rem;
+}
+
+.blume-nav-link[aria-current="page"],
+aside nav a.flex[aria-current="page"] {
+  background: var(--blume-action);
+  color: var(--blume-action-foreground);
+}
+
+/* Blume cuts code off after some 16 lines and scrolls inside the block, which
+   is easy to miss. The longest example has a "Show more" button instead. */
+.prose pre:not([data-expandable]) > code {
+  max-height: none;
+}
+
+/* The section in the phone menu is only brighter than the others. The filled
+   row is for the page you are on. */
+#blume-nav-drawer a[aria-current]:not(.blume-nav-link) {
+  background: none;
+  color: var(--blume-foreground);
+}
+
+/* The logo is one file for the site, the README and Storybook. In the header
+   it follows the site's theme rather than the system's. */
+[data-blume-header] path[stroke="#000"] {
   stroke: currentColor;
 }
 
-[data-docs-logo] path[fill="#1a1a1a"] {
+[data-blume-header] path[fill="#1a1a1a"] {
   fill: currentColor;
 }
 
-@media (min-width: 30rem) and (max-width: 47.999rem) {
-  [data-docs-logo-graphic] {
-    display: inline-flex;
-  }
+[data-blume-header] path[fill="#816dd2"] {
+  fill: var(--blume-accent);
+}
+
+/* Blume draws logos smaller. This one holds the name, too. */
+[data-blume-header] svg#light {
+  height: min(2rem, 8.2vw);
 }

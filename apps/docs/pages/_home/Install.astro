@@ -1,0 +1,14 @@
+---
+import { AGENT_PROMPT, INSTALL } from "./copy";
+---
+
+<div class="home-install">
+  <button data-install={INSTALL} type="button">
+    <span class="home-install__command">{INSTALL}</span>
+    <span aria-live="polite" data-install-state>Copy</span>
+  </button>
+  <button data-install={AGENT_PROMPT} type="button">
+    <span>Prompt for your agent</span>
+    <span aria-live="polite" data-install-state>Copy</span>
+  </button>
+</div>

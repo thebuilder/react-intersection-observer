@@ -1,17 +1,19 @@
-import {
-  type CSSProperties,
-  type ReactNode,
-  useCallback,
-  useState,
-} from "react";
+import { lazy, type ReactNode, Suspense, useCallback, useState } from "react";
 import { useInView, useOnInView } from "react-intersection-observer";
+import "./demo.css";
 
-export type Recipe = "lazy-image" | "reveal" | "impression" | "infinite-list";
+const DemoChart = lazy(() => import("./DemoChart"));
+
+export type Recipe =
+  | "lazy-component"
+  | "reveal"
+  | "impression"
+  | "infinite-list";
 
 export default function RecipeDemo({ recipe }: { recipe: Recipe }) {
   switch (recipe) {
-    case "lazy-image":
-      return <LazyImageDemo />;
+    case "lazy-component":
+      return <LazyComponentDemo />;
     case "reveal":
       return <RevealDemo />;
     case "impression":
@@ -21,141 +23,81 @@ export default function RecipeDemo({ recipe }: { recipe: Recipe }) {
   }
 }
 
-function LazyImageDemo() {
-  const [root, setRoot] = useState<HTMLDivElement | null>(null);
+function LazyComponentDemo() {
+  const [root, setRoot] = useState<HTMLElement | null>(null);
   const [loaded, setLoaded] = useState(false);
   const { inView, ref } = useInView({
     root,
     rootMargin: "72px 0px",
     triggerOnce: true,
   });
+  const onReady = useCallback(() => setLoaded(true), []);
+  const progress = loaded ? "The chart has loaded" : "Loading the chart";
 
   return (
-    <DemoFrame
-      detail="The observer starts work 72px before the image enters the reading area."
-      title="Preload before the image arrives"
+    <Example
+      detail="The chart's code is downloaded when its place is 72px from the visible area."
+      status={inView ? progress : "The chart has not been requested"}
+      title="Load a chart before it arrives"
     >
-      <ScrollViewport setRoot={setRoot}>
-        <ScrollLeadIn
-          height="13rem"
-          label="Scroll down to release the image request"
-        />
-        <article ref={ref} style={{ display: "grid", gap: "0.65rem" }}>
-          <div style={imageStyle}>
-            {inView ? (
-              <img
-                alt="Sunlit studio workspace with plants and a desk"
-                onLoad={() => setLoaded(true)}
-                src="https://images.unsplash.com/photo-1497366754035-f200968a6e72?auto=format&fit=crop&w=1200&q=80"
-                style={imageElementStyle}
-              />
-            ) : (
-              <div aria-hidden="true" style={imagePlaceholderStyle} />
-            )}
-            <div style={imageOverlayStyle}>
-              <span style={imageBadgeStyle}>
-                {inView ? (loaded ? "Loaded" : "Loading") : "Queued"}
-              </span>
-              <strong style={imageTitleStyle}>
-                {inView
-                  ? "The image request has started"
-                  : "Waiting inside the preload margin"}
-              </strong>
-            </div>
-          </div>
-          <span style={captionStyle}>Product update · 3 min read</span>
-        </article>
-        <div style={{ height: "12rem" }} />
-      </ScrollViewport>
-      <DemoStatus
-        detail={
-          inView
-            ? loaded
-              ? "Image decoded and ready"
-              : "Image request released 72px early"
-            : "Waiting for the preload margin"
-        }
-        state={inView ? (loaded ? "complete" : "active") : "waiting"}
-      />
-    </DemoFrame>
+      <ScrollView label="Scrollable page with a chart in it" setRoot={setRoot}>
+        <Space height="18rem">Scroll down to the chart</Space>
+        <div className="example__figure" ref={ref}>
+          {inView ? (
+            <Suspense fallback={null}>
+              <DemoChart onReady={onReady} />
+            </Suspense>
+          ) : null}
+        </div>
+        <Space height="6rem" />
+      </ScrollView>
+    </Example>
   );
 }
 
 function RevealDemo() {
-  const [root, setRoot] = useState<HTMLDivElement | null>(null);
-  const { inView, ref } = useInView({ root, threshold: 0.7 });
+  const [root, setRoot] = useState<HTMLElement | null>(null);
+  const { inView, ref } = useInView({
+    root,
+    rootMargin: "0px 0px -10% 0px",
+    triggerOnce: true,
+  });
 
   return (
-    <DemoFrame
-      detail="The content stays in the document; its presentation changes after 70% enters the reading area."
-      title="Reveal without hiding the content source"
+    <Example
+      detail="The text is always in the document. Only its style changes, once, when it is a little way into view."
+      status={
+        inView
+          ? "The section has been revealed"
+          : "The section has not been revealed yet"
+      }
+      title="Reveal a section as it arrives"
     >
-      <ScrollViewport setRoot={setRoot}>
-        <ScrollLeadIn
-          height="15rem"
-          label="Scroll until most of the section is in view"
-        />
-        <article
-          ref={ref}
-          style={{
-            background: inView
-              ? "linear-gradient(135deg, #312e81, #0f766e)"
-              : "color-mix(in srgb, var(--blume-accent) 12%, var(--color-background))",
-            border:
-              "1px solid color-mix(in srgb, var(--blume-accent) 42%, transparent)",
-            borderRadius: "0.75rem",
-            boxShadow: inView ? "0 18px 36px rgb(79 70 229 / 0.24)" : "none",
-            color: inView ? "#f8fafc" : "var(--color-foreground)",
-            display: "grid",
-            gap: "0.45rem",
-            minHeight: "10rem",
-            opacity: inView ? 1 : 0.46,
-            padding: "1rem",
-            filter: inView ? "blur(0)" : "blur(3px)",
-            transform: inView
-              ? "translateY(0) scale(1)"
-              : "translateY(2.25rem) scale(0.94)",
-            transition:
-              "background 420ms ease-out, box-shadow 420ms ease-out, color 420ms ease-out, filter 420ms ease-out, opacity 420ms ease-out, transform 420ms cubic-bezier(0.16, 1, 0.3, 1)",
-          }}
-        >
-          <span
-            style={{
-              ...captionStyle,
-              color: inView ? "#c4b5fd" : "var(--color-muted-foreground)",
-            }}
+      <ScrollView
+        label="Scrollable page with a section in it"
+        setRoot={setRoot}
+      >
+        <Space height="15rem">Scroll down to the section</Space>
+        {/* The wrapper is observed, so the transform can't move the target. */}
+        <div ref={ref}>
+          <article
+            className="example__card example__card--reveal"
+            data-in-view={inView}
           >
-            {inView ? "Threshold reached" : "Approaching the threshold"}
-          </span>
-          <strong
-            style={{ color: inView ? "#f8fafc" : "var(--color-foreground)" }}
-          >
-            The section is ready to read.
-          </strong>
-          <span
-            style={{
-              color: inView ? "#ddd6fe" : "var(--color-muted-foreground)",
-              fontSize: "0.875rem",
-            }}
-          >
-            A CSS transition can follow observer state without removing the
-            content.
-          </span>
-        </article>
-        <div style={{ height: "10rem" }} />
-      </ScrollViewport>
-      <DemoStatus
-        detail={
-          inView ? "70% threshold crossed" : "Scroll until 70% is visible"
-        }
-        state={inView ? "complete" : "waiting"}
-      />
-    </DemoFrame>
+            <strong>The section is ready to read</strong>
+            <span className="example__note">
+              A CSS transition follows <code>inView</code>.
+            </span>
+          </article>
+        </div>
+        <Space height="8rem" />
+      </ScrollView>
+    </Example>
   );
 }
 
 function ImpressionDemo() {
-  const [root, setRoot] = useState<HTMLDivElement | null>(null);
+  const [root, setRoot] = useState<HTMLElement | null>(null);
   const [recorded, setRecorded] = useState(false);
   const ref = useOnInView(
     (inView) => {
@@ -165,57 +107,38 @@ function ImpressionDemo() {
   );
 
   return (
-    <DemoFrame
-      detail="The event is recorded once when at least half of the card is visible."
-      title="Record one meaningful impression"
+    <Example
+      detail="Recorded once, when half of the card has been visible."
+      status={recorded ? "Impression recorded" : "Nothing recorded yet"}
+      title="Record one impression"
     >
-      <ScrollViewport setRoot={setRoot}>
-        <ScrollLeadIn
-          height="12rem"
-          label="Reach half of this card to record the event"
-        />
-        <article
-          ref={ref}
-          style={{
-            background:
-              "color-mix(in srgb, var(--color-foreground) 4%, var(--color-background))",
-            border:
-              "1px solid color-mix(in srgb, var(--color-foreground) 18%, transparent)",
-            borderRadius: "0.75rem",
-            display: "grid",
-            gap: "0.45rem",
-            padding: "1rem",
-          }}
-        >
-          <span style={captionStyle}>Recommended reading</span>
+      <ScrollView label="Scrollable page with a card in it" setRoot={setRoot}>
+        <Space height="15rem">Scroll down to the card</Space>
+        <article className="example__card" ref={ref}>
+          <span className="example__note">Recommended reading</span>
           <strong>How to make visibility events useful</strong>
-          <span
-            style={{
-              color: "var(--color-muted-foreground)",
-              fontSize: "0.875rem",
-            }}
-          >
-            This card has a stable content identifier and a one-time event
-            policy.
+          <span className="example__note">
+            Give the card a stable identifier, and send the event once.
           </span>
         </article>
-        <div style={{ height: "7rem" }} />
-      </ScrollViewport>
-      <DemoStatus
-        detail={
-          recorded
-            ? "Event recorded: article_visible"
-            : "Waiting for a meaningful view"
-        }
-        state={recorded ? "complete" : "waiting"}
-      />
-    </DemoFrame>
+        <Space height="7rem" />
+      </ScrollView>
+    </Example>
   );
 }
 
 function InfiniteListDemo() {
-  const [root, setRoot] = useState<HTMLDivElement | null>(null);
-  const [items, setItems] = useState(["Atlas", "Beacon", "Current", "Drift"]);
+  const [root, setRoot] = useState<HTMLElement | null>(null);
+  const [items, setItems] = useState([
+    "Atlas",
+    "Beacon",
+    "Current",
+    "Drift",
+    "Ember",
+    "Field",
+    "Glow",
+    "Harbor",
+  ]);
   const [loading, setLoading] = useState(false);
   const [hasNextPage, setHasNextPage] = useState(true);
 
@@ -224,7 +147,7 @@ function InfiniteListDemo() {
 
     setLoading(true);
     window.setTimeout(() => {
-      setItems((current) => [...current, "Ember", "Field", "Glow"]);
+      setItems((current) => [...current, "Isle", "Juniper", "Kite"]);
       setHasNextPage(false);
       setLoading(false);
     }, 450);
@@ -238,120 +161,80 @@ function InfiniteListDemo() {
       if (inView) loadMore();
     },
   });
+  const waiting = hasNextPage
+    ? "One more page to load"
+    : "Everything is loaded";
 
   return (
-    <DemoFrame
-      detail="The sentinel preloads one page, and the button remains as the explicit fallback."
-      title="Load the next page near the list end"
+    <Example
+      detail="An element after the last row asks for the next page. The button does the same."
+      status={loading ? "Loading the next page" : waiting}
+      title="Load the next page near the end"
     >
-      <section
-        aria-label="Scrollable result list"
-        ref={setRoot}
-        style={{ ...viewportStyle, height: "13.5rem" }}
-        // biome-ignore lint/a11y/noNoninteractiveTabindex: A labelled custom scroll viewport needs keyboard focus.
-        tabIndex={0}
-      >
-        <ol
-          style={{
-            display: "grid",
-            gap: "0.45rem",
-            listStyle: "none",
-            margin: 0,
-            padding: 0,
-          }}
-        >
+      <ScrollView label="Scrollable list of results" setRoot={setRoot}>
+        <ol className="example__rows">
           {items.map((item) => (
-            <li
-              key={item}
-              style={{
-                background:
-                  "color-mix(in srgb, var(--color-foreground) 4%, var(--color-background))",
-                border:
-                  "1px solid color-mix(in srgb, var(--color-foreground) 18%, transparent)",
-                borderRadius: "0.5rem",
-                fontSize: "0.875rem",
-                padding: "0.7rem 0.8rem",
-              }}
-            >
-              {item}
-            </li>
+            <li key={item}>{item}</li>
           ))}
         </ol>
         {hasNextPage ? (
-          <div
-            ref={ref}
-            style={{
-              color: "var(--color-muted-foreground)",
-              fontSize: "0.75rem",
-              padding: "1rem 0.25rem",
-              textAlign: "center",
-            }}
-          >
-            {loading ? "Loading the next page…" : "Scroll toward this sentinel"}
+          <div ref={ref}>
+            <Space height="3rem">
+              {loading ? "Loading" : "Keep scrolling"}
+            </Space>
           </div>
         ) : (
-          <p
-            style={{
-              color: "var(--color-muted-foreground)",
-              fontSize: "0.75rem",
-              textAlign: "center",
-            }}
-          >
-            End of this demo list
-          </p>
+          <Space height="3rem">End of the list</Space>
         )}
-      </section>
-      <DemoStatus
-        detail={
-          loading
-            ? "Fetching the next page"
-            : hasNextPage
-              ? "Sentinel waits 56px before the list end"
-              : "All demo results loaded"
-        }
-        state={loading ? "active" : hasNextPage ? "waiting" : "complete"}
-      />
+      </ScrollView>
       {hasNextPage ? (
-        <button onClick={loadMore} style={buttonStyle} type="button">
-          {loading ? "Loading…" : "Load more"}
+        <button onClick={loadMore} type="button">
+          Load more
         </button>
       ) : null}
-    </DemoFrame>
+    </Example>
   );
 }
 
-function DemoFrame({
+function Example({
   children,
   detail,
+  status,
   title,
 }: {
   children: ReactNode;
   detail: string;
+  status: string;
   title: string;
 }) {
   return (
-    <section aria-label={title} style={frameStyle}>
-      <div style={{ display: "grid", gap: "0.25rem", marginBottom: "0.85rem" }}>
+    <section aria-label={title} className="example not-prose">
+      <p className="example__intro">
         <strong>{title}</strong>
-        <span style={captionStyle}>{detail}</span>
-      </div>
+        <span className="example__note">{detail}</span>
+      </p>
       {children}
+      <p aria-live="polite" className="example__status">
+        {status}
+      </p>
     </section>
   );
 }
 
-function ScrollViewport({
+function ScrollView({
   children,
+  label,
   setRoot,
 }: {
   children: ReactNode;
-  setRoot: (node: HTMLDivElement | null) => void;
+  label: string;
+  setRoot: (node: HTMLElement | null) => void;
 }) {
   return (
     <section
-      aria-label="Scrollable recipe demonstration"
+      aria-label={label}
+      className="example__view"
       ref={setRoot}
-      style={viewportStyle}
       // biome-ignore lint/a11y/noNoninteractiveTabindex: A labelled custom scroll viewport needs keyboard focus.
       tabIndex={0}
     >
@@ -360,167 +243,10 @@ function ScrollViewport({
   );
 }
 
-function ScrollLeadIn({ height, label }: { height: string; label: string }) {
+function Space({ children, height }: { children?: ReactNode; height: string }) {
   return (
-    <div
-      style={{
-        alignItems: "center",
-        color: "var(--color-muted-foreground)",
-        display: "flex",
-        fontSize: "0.75rem",
-        height,
-        justifyContent: "center",
-        paddingInline: "1rem",
-        textAlign: "center",
-      }}
-    >
-      {label} ↓
+    <div className="example__space" style={{ height }}>
+      {children}
     </div>
   );
 }
-
-function DemoStatus({
-  detail,
-  state,
-}: {
-  detail: string;
-  state: "waiting" | "active" | "complete";
-}) {
-  const label =
-    state === "complete"
-      ? "Complete"
-      : state === "active"
-        ? "In progress"
-        : "Waiting";
-
-  return (
-    <div aria-live="polite" style={statusStyle}>
-      <span
-        aria-hidden="true"
-        style={{
-          ...statusDotStyle,
-          background:
-            state === "complete"
-              ? "#34d399"
-              : state === "active"
-                ? "var(--blume-accent)"
-                : "var(--color-muted-foreground)",
-        }}
-      />
-      <strong style={{ fontSize: "0.75rem" }}>{label}</strong>
-      <span style={{ ...captionStyle, marginLeft: "auto", textAlign: "right" }}>
-        {detail}
-      </span>
-    </div>
-  );
-}
-
-const frameStyle: CSSProperties = {
-  background:
-    "color-mix(in srgb, var(--blume-accent) 11%, var(--color-background))",
-  border:
-    "1px solid color-mix(in srgb, var(--color-foreground) 22%, transparent)",
-  borderRadius: "0.875rem",
-  marginBlock: "1.25rem",
-  padding: "1rem",
-};
-
-const viewportStyle: CSSProperties = {
-  background: "color-mix(in srgb, var(--color-foreground) 6%, transparent)",
-  border:
-    "1px solid color-mix(in srgb, var(--color-foreground) 18%, transparent)",
-  borderRadius: "0.625rem",
-  height: "13rem",
-  overflowY: "auto",
-  padding: "0.75rem",
-};
-
-const imageStyle: CSSProperties = {
-  borderRadius: "0.625rem",
-  minHeight: "11rem",
-  overflow: "hidden",
-  position: "relative",
-};
-
-const imageElementStyle: CSSProperties = {
-  display: "block",
-  height: "100%",
-  inset: 0,
-  objectFit: "cover",
-  position: "absolute",
-  width: "100%",
-};
-
-const imagePlaceholderStyle: CSSProperties = {
-  background:
-    "linear-gradient(135deg, color-mix(in srgb, var(--blume-accent) 28%, var(--blume-muted)), var(--blume-muted))",
-  inset: 0,
-  position: "absolute",
-};
-
-const imageOverlayStyle: CSSProperties = {
-  alignContent: "end",
-  background: "linear-gradient(180deg, transparent 25%, rgb(8 15 31 / 0.82))",
-  color: "#f8fafc",
-  display: "grid",
-  gap: "0.5rem",
-  inset: 0,
-  padding: "0.85rem",
-  position: "absolute",
-};
-
-const imageBadgeStyle: CSSProperties = {
-  background: "rgb(255 255 255 / 0.22)",
-  borderRadius: "999px",
-  color: "#f8fafc",
-  fontSize: "0.7rem",
-  fontWeight: 700,
-  justifySelf: "start",
-  padding: "0.25rem 0.5rem",
-};
-
-const imageTitleStyle: CSSProperties = {
-  color: "#f8fafc",
-  fontSize: "1.1rem",
-  textShadow: "0 1px 2px rgb(8 15 31 / 0.48)",
-};
-
-const captionStyle: CSSProperties = {
-  color: "var(--color-muted-foreground)",
-  fontSize: "0.75rem",
-  lineHeight: 1.45,
-};
-
-const statusStyle: CSSProperties = {
-  alignItems: "center",
-  background:
-    "color-mix(in srgb, var(--color-foreground) 4%, var(--color-background))",
-  border:
-    "1px solid color-mix(in srgb, var(--color-foreground) 16%, transparent)",
-  borderRadius: "0.625rem",
-  display: "flex",
-  gap: "0.45rem",
-  marginTop: "0.75rem",
-  minHeight: "2.75rem",
-  padding: "0.55rem 0.7rem",
-};
-
-const statusDotStyle: CSSProperties = {
-  borderRadius: "999px",
-  flex: "0 0 auto",
-  height: "0.55rem",
-  width: "0.55rem",
-};
-
-const buttonStyle: CSSProperties = {
-  background: "var(--blume-accent)",
-  border: 0,
-  borderRadius: "0.5rem",
-  color: "var(--blume-accent-foreground)",
-  cursor: "pointer",
-  font: "inherit",
-  fontSize: "0.875rem",
-  fontWeight: 650,
-  marginTop: "0.75rem",
-  padding: "0.55rem 0.8rem",
-};

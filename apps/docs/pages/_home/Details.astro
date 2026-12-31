@@ -1,0 +1,134 @@
+---
+import Code from "./Code.astro";
+import { firstExample, testExample, uses, ways } from "./copy";
+import Demo from "./Demo.tsx";
+import Install from "./Install.astro";
+import Start from "./Start.astro";
+---
+
+<div class="details">
+  <section aria-labelledby="try">
+    <div class="details__intro">
+      <h2 id="try">See what counts as in view</h2>
+      <p>
+        Scroll the pictures. The column beside them shows the whole list,
+        including the part you can't see. Filled means <code>inView</code> is true.
+      </p>
+    </div>
+    <Demo client:visible={{ rootMargin: "400px" }} />
+  </section>
+
+  <section aria-labelledby="ways">
+    <div class="details__intro">
+      <h2 id="ways">Three ways to use it</h2>
+      <p>All three take a <code>threshold</code>, a <code>rootMargin</code> and <code>triggerOnce</code>. They differ in how you get the result.</p>
+    </div>
+    <div>
+      {
+        ways.map(({ name, text, code }) => (
+          <article class="way">
+            <div>
+              <h3>{name}</h3>
+              <p>{text}</p>
+            </div>
+            <Code code={code} />
+          </article>
+        ))
+      }
+    </div>
+  </section>
+
+  <section aria-labelledby="uses">
+    <div class="details__intro">
+      <h2 id="uses">Common uses</h2>
+    </div>
+    <ul class="uses">
+      {
+        uses.map(({ href, title, text }) => (
+          <li>
+            <a href={href}>
+              <strong>{title}</strong>
+              <span>{text}</span>
+            </a>
+          </li>
+        ))
+      }
+    </ul>
+  </section>
+
+  <section aria-labelledby="test" class="details__pair">
+    <div class="details__intro">
+      <h2 id="test">Test it without scrolling</h2>
+      <p>
+        Simulated DOMs like jsdom and happy-dom can't tell you what is in view.
+        The test utilities replace the observer, so your test decides.
+      </p>
+      <p>
+        Import them and they set themselves up, in Jest and in Vitest with <code>globals</code> on.
+        Without globals, <a href="/testing/mocking-intersections#manual-setup-without-globals">set up the mock yourself</a>.
+      </p>
+      <p>
+        To test real scrolling, <a href="/testing/browser-mode">run it in a browser</a> instead.
+      </p>
+    </div>
+    <Code code={testExample} />
+  </section>
+
+  <section aria-labelledby="know">
+    <div class="details__intro">
+      <h2 id="know">Before you install it</h2>
+    </div>
+    <dl class="facts">
+      <div>
+        <dt>Works with React 17, 18 and 19</dt>
+        <dd>Types are included.</dd>
+      </div>
+      <div>
+        <dt>Under 1.4 kB each</dt>
+        <dd>Minified and compressed. What you don't import is left out.</dd>
+      </div>
+      <div>
+        <dt>Renders on the server</dt>
+        <dd>
+          Set <code>initialInView</code> to choose what the first HTML contains.{" "}
+          <a href="/guides/ssr">Server rendering</a>
+        </dd>
+      </div>
+      <div>
+        <dt>Uses the browser's observer</dt>
+        <dd>
+          Every current browser has <code>IntersectionObserver</code>. For older ones,{" "}
+          <a href="/guides/ssr#fallback-for-unsupported-clients">set a fallback</a>.
+        </dd>
+      </div>
+    </dl>
+  </section>
+
+  <section aria-labelledby="start" class="details__pair">
+    <div class="details__intro">
+      <h2 id="start">Start with one element</h2>
+      <Install />
+      <Start />
+    </div>
+    <Code code={firstExample} />
+  </section>
+</div>
+
+<script>
+  document.addEventListener("click", async (event) => {
+    const target = event.target;
+    if (!(target instanceof Element)) return;
+    const button = target.closest<HTMLElement>("[data-install]");
+    const state = button?.querySelector("[data-install-state]");
+    if (!button || !state) return;
+    try {
+      await navigator.clipboard.writeText(button.dataset.install ?? "");
+      state.textContent = "Copied";
+    } catch {
+      state.textContent = "Couldn't copy";
+    }
+    setTimeout(() => {
+      state.textContent = "Copy";
+    }, 2500);
+  });
+</script>

@@ -1,0 +1,141 @@
+---
+import Code from "./Code.astro";
+import { beats } from "./copy";
+import Install from "./Install.astro";
+import Start from "./Start.astro";
+import { SCENE_QUERY } from "./scene/support";
+import Words from "./Words.astro";
+---
+
+<div class="story" data-story>
+  <script is:inline define:vars={{ query: SCENE_QUERY }}>
+    // Decided before first paint, so the page doesn't change height when the
+    // scene arrives. Without WebGL the story is a plain page.
+    if (
+      "WebGL2RenderingContext" in window &&
+      !navigator.connection?.saveData &&
+      matchMedia(query).matches
+    ) {
+      document.currentScript.parentElement.dataset.scene = "loading";
+    }
+  </script>
+  <div aria-hidden="true" class="story__scene">
+    <div class="story__canvas" data-canvas></div>
+  </div>
+  {
+    beats.map(({ title, text, code, report }, index) => {
+      const Heading = index === 0 ? "h1" : "h2";
+      return (
+        <section class="story__beat" data-beat>
+          <div class="story__copy" data-copy>
+            <Heading>{title}</Heading>
+            <p>
+              <Words text={text} />
+            </p>
+            {code && (
+              <div class="story__code">
+                <Code code={code} />
+              </div>
+            )}
+            {report && (
+              <p aria-hidden="true" class="story__report">
+                {report.split(/(\{\w+\})/).map((part) =>
+                  part.startsWith("{") ? (
+                    <b data-report={part.slice(1, -1)}>0</b>
+                  ) : (
+                    <Words text={part} />
+                  ),
+                )}
+              </p>
+            )}
+            {index === 0 && (
+              <div class="story__start">
+                <Install />
+                <Start />
+              </div>
+            )}
+            {index === beats.length - 1 && <Start />}
+          </div>
+        </section>
+      );
+    })
+  }
+</div>
+
+<script>
+  import { mountStory } from "./scene/mount";
+  import { findPlace, type Place, returnTo } from "./scene/place";
+  import { canPlay, SCENE_QUERY } from "./scene/support";
+
+  const find = (page: Document) =>
+    page.querySelector<HTMLElement>("[data-story]");
+  let mounted: ReturnType<typeof mountStory> | undefined;
+  let place: Place | undefined;
+  let shape = "";
+  let settling = 0;
+
+  /** Changes when the page is laid out anew, but not with a phone's toolbars. */
+  const measure = (story: HTMLElement) =>
+    `${Boolean(story.dataset.scene)} ${story.querySelector<HTMLElement>("[data-beat]")?.offsetHeight}`;
+
+  const start = () => {
+    const story = find(document);
+    if (!story) return;
+    if (story.dataset.scene) mounted = mountStory(story);
+    shape = measure(story);
+    place = findPlace();
+  };
+  const stop = () => {
+    clearTimeout(settling);
+    mounted?.dispose();
+    mounted = undefined;
+  };
+
+  /**
+   * Zooming in far enough swaps the scene for the plain page, and back. Either
+   * way, and when a phone turns, the reader stays with what they were reading.
+   */
+  const review = () => {
+    const story = find(document);
+    if (!story) return;
+    const on = Boolean(story.dataset.scene);
+    const top = scrollY;
+    if (on && !canPlay()) mounted?.leave();
+    else if (!on && canPlay() && story.dataset.sceneFailed === undefined) {
+      story.dataset.scene = "loading";
+      mounted = mountStory(story);
+    }
+    const next = measure(story);
+    if (next !== shape && place) returnTo(place);
+    // The scene was tried, but the words still don't fit beside it.
+    else if (!story.dataset.scene && scrollY !== top)
+      scrollTo({ top, behavior: "instant" });
+    shape = next;
+  };
+
+  document.addEventListener("astro:page-load", start);
+  document.addEventListener("astro:before-swap", (event) => {
+    stop();
+    // Inline scripts only run on the first visit. The page has to have its
+    // full height here, before the router restores the scroll position.
+    const story = find(event.newDocument);
+    if (story && canPlay()) story.dataset.scene = "loading";
+  });
+  matchMedia(SCENE_QUERY).addEventListener("change", review);
+  addEventListener("resize", () => {
+    clearTimeout(settling);
+    settling = window.setTimeout(review, 150);
+  });
+  let resting = 0;
+  addEventListener(
+    "scroll",
+    () => {
+      clearTimeout(resting);
+      resting = window.setTimeout(() => {
+        const story = find(document);
+        if (story && measure(story) === shape) place = findPlace();
+      }, 100);
+    },
+    { passive: true },
+  );
+</script>
