@@ -69,10 +69,16 @@ h6 {
 }
 
 .blume-nav-link[aria-current="page"],
-#blume-nav-drawer a[aria-current="page"],
 aside nav a.flex[aria-current="page"] {
   background: var(--blume-action);
   color: var(--blume-action-foreground);
+}
+
+/* The section in the phone menu is only brighter than the others. The filled
+   row is for the page you are on. */
+#blume-nav-drawer a[aria-current="page"]:not(.blume-nav-link) {
+  background: none;
+  color: var(--blume-foreground);
 }
 
 /* The logo is one file for the site, the README and Storybook. In the header

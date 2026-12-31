@@ -38,7 +38,7 @@ npm install react-intersection-observer --save
 
 ## Use it with an agent
 
-Install the [agent skill](https://agentskills.io) to teach a coding agent which API to pick, the options, and how to test them:
+Install the [agent skill](skills/react-intersection-observer/SKILL.md) to teach a coding agent which API to pick, the options, and how to test them:
 
 ```sh
 npx skills add thebuilder/react-intersection-observer
