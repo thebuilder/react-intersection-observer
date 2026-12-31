@@ -1,13 +1,19 @@
-import { type ReactNode, useCallback, useState } from "react";
+import { lazy, type ReactNode, Suspense, useCallback, useState } from "react";
 import { useInView, useOnInView } from "react-intersection-observer";
 import "./demo.css";
 
-export type Recipe = "lazy-image" | "reveal" | "impression" | "infinite-list";
+const DemoChart = lazy(() => import("./DemoChart"));
+
+export type Recipe =
+  | "lazy-component"
+  | "reveal"
+  | "impression"
+  | "infinite-list";
 
 export default function RecipeDemo({ recipe }: { recipe: Recipe }) {
   switch (recipe) {
-    case "lazy-image":
-      return <LazyImageDemo />;
+    case "lazy-component":
+      return <LazyComponentDemo />;
     case "reveal":
       return <RevealDemo />;
     case "impression":
@@ -17,7 +23,7 @@ export default function RecipeDemo({ recipe }: { recipe: Recipe }) {
   }
 }
 
-function LazyImageDemo() {
+function LazyComponentDemo() {
   const [root, setRoot] = useState<HTMLElement | null>(null);
   const [loaded, setLoaded] = useState(false);
   const { inView, ref } = useInView({
@@ -25,25 +31,22 @@ function LazyImageDemo() {
     rootMargin: "72px 0px",
     triggerOnce: true,
   });
-  const progress = loaded ? "The image has loaded" : "Loading the image";
+  const onReady = useCallback(() => setLoaded(true), []);
+  const progress = loaded ? "The chart has loaded" : "Loading the chart";
 
   return (
     <Example
-      detail="The request starts 72px before the image reaches the list."
-      status={inView ? progress : "The image has not been requested"}
-      title="Load the image before it arrives"
+      detail="The chart's code is downloaded when its place is 72px from the visible area."
+      status={inView ? progress : "The chart has not been requested"}
+      title="Load a chart before it arrives"
     >
-      <ScrollView label="Scrollable page with an image in it" setRoot={setRoot}>
-        <Space height="18rem">Scroll down to the image</Space>
-        <div className="example__picture" ref={ref}>
+      <ScrollView label="Scrollable page with a chart in it" setRoot={setRoot}>
+        <Space height="18rem">Scroll down to the chart</Space>
+        <div className="example__figure" ref={ref}>
           {inView ? (
-            <img
-              alt="A low sun over layered hills"
-              height={600}
-              onLoad={() => setLoaded(true)}
-              src="/landscapes/coast.svg"
-              width={960}
-            />
+            <Suspense fallback={null}>
+              <DemoChart onReady={onReady} />
+            </Suspense>
           ) : null}
         </div>
         <Space height="6rem" />

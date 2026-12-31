@@ -113,23 +113,30 @@
   transform: none;
 }
 
-.example__picture {
-  aspect-ratio: 16 / 10;
+.example__figure {
   background: color-mix(
     in srgb,
-    var(--color-foreground) 12%,
+    var(--color-foreground) 8%,
     var(--color-muted)
   );
   border-radius: 0.25rem;
-  overflow: hidden;
+  height: 11rem;
 }
 
-.example__picture img {
-  display: block;
+.example__chart {
+  align-items: end;
+  display: grid;
+  gap: 4%;
+  grid-auto-columns: minmax(0, 1fr);
+  grid-auto-flow: column;
+  grid-template-rows: 100%;
   height: 100%;
-  margin: 0;
-  object-fit: cover;
-  width: 100%;
+  padding: 1rem 1rem 0;
+}
+
+.example__chart span {
+  background: var(--color-action);
+  border-radius: 0.125rem 0.125rem 0 0;
 }
 
 .example__side {

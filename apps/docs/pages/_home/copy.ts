@@ -80,9 +80,9 @@ return (
 
 export const uses = [
   {
-    href: "/guides/recipes#lazy-image-loading",
-    title: "Lazy-load images",
-    text: "When the browser's own lazy loading isn't enough.",
+    href: "/guides/recipes#load-a-component-when-it-is-close",
+    title: "Load on demand",
+    text: "Fetch a chart, map or video player just before it's needed.",
   },
   {
     href: "/guides/recipes#scroll-triggered-animation",

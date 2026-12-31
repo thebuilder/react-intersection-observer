@@ -5,45 +5,41 @@ description: Complete visibility-aware React patterns built with react-intersect
 
 Each recipe states the problem, shows a complete component, and calls out the part that is easiest to get wrong. For the API details behind the examples, see [Core APIs](/api/core-apis) and [Observer options](/api/configuration).
 
-## Lazy image loading
+## Load a component when it is close
 
-:::tip[Prefer native lazy loading]
-Add `loading="lazy"` to ordinary image elements and the browser defers loading for you, with no observer code.
-:::
-
-Reach for the observer when you need a specific preload margin, a custom placeholder, or a loading transition on the component.
+Wait with a chart, map, editor, or video player until the reader is nearly there. Its code and data are not downloaded before that:
 
 ```tsx
+import { lazy, Suspense } from "react";
 import { useInView } from "react-intersection-observer";
 
-type LazyImageProps = {
-  src: string;
-  alt: string;
-  width: number;
-  height: number;
-};
+const Chart = lazy(() => import("./Chart"));
 
-export function LazyImage({ src, alt, width, height }: LazyImageProps) {
+export function ChartSection() {
   const { ref, inView } = useInView({
-    rootMargin: "200px 0px",
+    rootMargin: "300px 0px",
     triggerOnce: true,
   });
 
   return (
-    <div ref={ref} style={{ aspectRatio: `${width} / ${height}` }}>
+    <div ref={ref} style={{ minHeight: 320 }}>
       {inView ? (
-        <img src={src} alt={alt} width={width} height={height} />
-      ) : (
-        <div aria-hidden="true" className="image-placeholder" />
-      )}
+        <Suspense fallback={<p>Loading chart</p>}>
+          <Chart />
+        </Suspense>
+      ) : null}
     </div>
   );
 }
 ```
 
-<ObserverDemo recipe="lazy-image" />
+<ObserverDemo recipe="lazy-component" />
 
-Reserve the image's space with dimensions or an aspect ratio. Without it the image shifts the page when it loads, and the observer keeps chasing a moving target.
+Reserve the space with a height or an aspect ratio. Without it the page jumps when the component arrives, and several empty placeholders can be in view at once.
+
+:::tip[Images and iframes don't need this]
+Add `loading="lazy"` and the browser waits with them for you.
+:::
 
 ## Scroll-triggered animation
 

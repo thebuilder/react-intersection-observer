@@ -10,7 +10,7 @@
 
 A React implementation of the [Intersection Observer API](https://developer.mozilla.org/en-US/docs/Web/API/Intersection_Observer_API)
 that tells you when an element enters or leaves the viewport. Use it for scroll
-animations, lazy loading, impression tracking, and infinite scroll. It ships
+animations, on-demand loading, impression tracking, and infinite scroll. It ships
 [hooks](#useinview-hook), [render props](#render-props), and
 [plain children](#plain-children).
 
@@ -259,7 +259,7 @@ extend `IntersectionObserverEntry` with the boolean yourself.
 
 A few things you can build with it:
 
-- [Lazy image load](apps/docs/docs/guides/recipes.mdx#lazy-image-loading)
+- [Load a component when it is close](apps/docs/docs/guides/recipes.mdx#load-a-component-when-it-is-close)
 - [Trigger animations](apps/docs/docs/guides/recipes.mdx#scroll-triggered-animation)
 - [Track impressions](apps/docs/docs/guides/recipes.mdx#track-an-impression) _(Google Analytics, Tag
   Manager, etc.)_

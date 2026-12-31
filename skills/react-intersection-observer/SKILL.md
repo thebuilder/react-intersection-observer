@@ -1,111 +1,99 @@
 ---
 name: react-intersection-observer
-description: Use react-intersection-observer to tell when a React element enters or leaves the viewport or a scroll container. Use when adding or fixing lazy loading, scroll-triggered reveals, infinite scroll, impression tracking, prefetching or section highlighting in React, when code imports useInView, useOnInView or InView, or when testing components that observe intersections.
+description: Use react-intersection-observer to tell when a React element enters or leaves the viewport or a scroll container. Use when adding or fixing infinite scroll, scroll-triggered reveals, impression tracking, prefetching, mounting heavy components on demand or section highlighting in React, when code imports useInView, useOnInView or InView, when inView or rootMargin does not behave as expected, or when testing components that observe intersections.
 ---
 
 # react-intersection-observer
 
-Install it with the project's package manager if it is not in `package.json`:
-
-```sh
-npm install react-intersection-observer
-```
-
-Types are included. Do not add a scroll listener or a hand-written `IntersectionObserver` next to it.
-
-## Choose an API
+## Choose the tool
 
 | Need | Use |
 | --- | --- |
-| Visibility changes what renders | `useInView` |
-| A side effect only: analytics, prefetching, logging | `useOnInView`, which never re-renders the component |
-| Render props, or a wrapper around plain children | `<InView>` |
-| A DOM element you own outside React | `observe(element, callback, options)`, which returns a cleanup function |
+| Lazy-load images or iframes | `loading="lazy"` with `width` and `height`. The browser handles it, so no observer |
+| Animate in step with the scroll position | CSS scroll-driven animations, no observer |
+| Visibility changes what this component renders, such as mounting a chart or map | `const { ref, inView, entry } = useInView(options)` |
+| Run a callback: analytics, prefetching, loading more, telling a parent | `const ref = useOnInView((inView, entry) => {}, options)` |
+| Render props, or a wrapper element | `<InView>{({ ref, inView }) => ...}</InView>`, or `<InView as="section" onChange={...}>` around plain children |
+| An element outside React | `const stop = observe(element, callback, options)` |
 
-They are named exports. There is no default export.
+Prefer `useOnInView` to `useInView` plus `useEffect`. It doesn't re-render the component, and it always calls the latest callback. It needs version 10, and the `scrollMargin` option needs 10.1.
 
-```tsx
-import { useInView } from "react-intersection-observer";
+The package's types document every option. `useOnInView` doesn't take `onChange`, `initialInView` or `fallbackInView`.
 
-export function LazyImage({ src, alt }: { src: string; alt: string }) {
-  const { ref, inView } = useInView({
-    rootMargin: "200px 0px",
-    triggerOnce: true,
-  });
+## Load more
 
-  return (
-    <div ref={ref} style={{ aspectRatio: "16 / 9" }}>
-      {inView ? <img src={src} alt={alt} /> : null}
-    </div>
-  );
-}
-```
+`skip` is the guard against double requests. When it turns off, the sentinel is observed again, so short pages keep loading until the screen is full. Nothing else is needed: no effect and no in-flight ref.
 
 ```tsx
-import { useOnInView } from "react-intersection-observer";
+const [status, setStatus] = useState<"idle" | "loading" | "error" | "done">("idle");
 
-export function TrackedCard({ id, onSeen }: { id: string; onSeen: (id: string) => void }) {
-  const ref = useOnInView(
-    (inView) => {
-      if (inView) onSeen(id);
-    },
-    { threshold: 0.5, triggerOnce: true },
-  );
-
-  return <article ref={ref}>Card {id}</article>;
-}
+const sentinelRef = useOnInView(
+  (inView) => {
+    // Sets "loading", then "idle", "error" or "done".
+    if (inView) void loadMore();
+  },
+  { rootMargin: "400px 0px", skip: status !== "idle" },
+);
 ```
 
-`useInView` also returns `entry`, the latest `IntersectionObserverEntry`, and supports `const [ref, inView, entry] = useInView()`.
+Put the sentinel after the list. Add a button that calls `loadMore`, for retries and for people who don't scroll.
 
-`<InView>` with a function as its child passes `{ ref, inView, entry }`. With plain children it renders a wrapper element, `div` unless you set `as`, and observes that.
+## Reveal on scroll
 
-## Options
+Observe a wrapper that stays still and move a child, or the element can move itself out of view. Hide it in CSS, only when scripts and motion are on, so the content is never lost:
 
-| Option | Default | Purpose |
-| --- | --- | --- |
-| `threshold` | `0` | How much of the target must be visible, from `0` to `1`, or an array of ratios. |
-| `rootMargin` | `"0px"` | Grow or shrink the root. Positive values trigger early. |
-| `root` | `null` | A scroll container that is an ancestor of the target. `null` is the viewport. |
-| `scrollMargin` | `"0px"` | Like `rootMargin`, for scroll containers nested inside the root. |
-| `triggerOnce` | `false` | Stop observing after the target first comes into view. |
-| `skip` | `false` | Do not observe. Keeps the current state. |
-| `initialInView` | `false` | The state before the observer reports, also on the server. |
-| `fallbackInView` | none | The state in a client without `IntersectionObserver`. Without it, the library throws there. |
-| `onChange` | none | `(inView, entry) => void`, called next to the state update. |
+```tsx
+const { ref, inView } = useInView({ triggerOnce: true, fallbackInView: true });
 
-`useOnInView` does not accept `onChange`, `initialInView` or `fallbackInView`.
+return (
+  <div ref={ref}>
+    <div className="reveal" data-in={inView}>{children}</div>
+  </div>
+);
+```
+
+```css
+@media (scripting: enabled) and (prefers-reduced-motion: no-preference) {
+  .reveal { transition: opacity 250ms, transform 250ms; }
+  .reveal[data-in="false"] { opacity: 0; transform: translateY(1rem); }
+}
+```
 
 ## Get these right
 
-- **Attach `ref` to a DOM element that always renders.** If the observed element only renders when `inView` is true, it never comes into view.
-- **Give the target a size.** Reserve space for lazy content, or every placeholder is in view at once and the page jumps.
-- **Keep a custom `root` in state, not in a ref object.** The hook has to run again once the element exists: `const [root, setRoot] = useState<HTMLDivElement | null>(null)`, then `ref={setRoot}` on the container.
-- **`rootMargin` takes pixels and percentages only**, as in `"200px 0px"`. `"200"` and `"1rem"` throw. In an iframe it is ignored unless you also set `root: document`.
-- **Do not wait for a first `false`.** The initial out-of-view notification is not reported, unless `initialInView` is `true`. Callbacks run on changes after that.
-- **`entry` is `undefined` at first.** Guard it, and never read it during server rendering.
-- **Do not animate the observed element out of its own trigger area.** Observe a still wrapper and transform a child.
-- **A tall target may never reach a high `threshold`.** Use `rootMargin` for elements larger than the viewport.
-- In React Server Components, call the hooks from a file with `"use client"`.
-- To combine refs on one element, merge them in a `useCallback` ref that calls each one.
+- **Tall targets:** a target taller than the viewport can't reach a high `threshold`. To find the section being read, use `rootMargin: "-50% 0px"`, which shrinks the root to a line across the middle.
+- **Scroll containers:** pass the container as `root`, and keep it in state (`ref={setRoot}`), not in `useRef`.
+- **`rootMargin`** takes only `px` and `%`. `"200"` and `"1rem"` throw. In an iframe it is ignored unless you set `root: document`.
+- **First notification:** it is dropped if the target is out of view, unless `initialInView` is `true`. Don't wait for a first `false`. `entry` is `undefined` until the first reported change.
+- **The target must always render and have a box.** It can't depend on `inView`, or be `hidden` or `display: contents`. Reserve space for lazy content, or every placeholder is in view at once.
+- **Flicker** means the state change moves the target. Keep the layout the same in both states.
+- **No `IntersectionObserver` in the client:** the library throws unless `fallbackInView` or `defaultFallbackInView()` is set.
+- **Several refs on one element:** merge them in one `useCallback`.
+- **React Server Components:** the file that calls the hooks needs `"use client"`.
 
 ## Test it
 
-DOM emulators have no `IntersectionObserver`. For callbacks and state, use the mock:
+`jsdom` and `happy-dom` have no `IntersectionObserver`. Use the mock:
 
 ```tsx
-import { mockAllIsIntersecting } from "react-intersection-observer/test-utils";
+import { afterEach, beforeEach, vi } from "vitest";
+import {
+  mockAllIsIntersecting,
+  resetIntersectionMocking,
+  setupIntersectionMocking,
+} from "react-intersection-observer/test-utils";
 
-mockAllIsIntersecting(true);
+beforeEach(() => setupIntersectionMocking(vi.fn));
+afterEach(resetIntersectionMocking);
 ```
 
-- With global `beforeEach`, `afterEach` and `vi` or `jest`, importing `react-intersection-observer/test-utils` in a setup file installs and resets the mock.
-- Without globals, call `setupIntersectionMocking(vi.fn)` before each test and `resetIntersectionMocking()` after.
-- `mockIsIntersecting(element, value)` triggers one element. Pass a number instead of a boolean to cross a threshold.
-- To prove real scrolling and layout, test in a browser, such as Vitest Browser Mode, without the mock.
+- With test globals on, importing `react-intersection-observer/test-utils` in a setup file replaces those two lines.
+- After rendering, call `mockAllIsIntersecting(true)`, or `mockIsIntersecting(element, true)` for one element with the `ref`. A number crosses thresholds: `0.3` stays out of view at `threshold: 0.5`.
+- After `triggerOnce` has fired, `mockIsIntersecting` throws. Use `mockAllIsIntersecting` to check that nothing fires again.
+- To prove real scrolling and layout, use Vitest Browser Mode without the mock.
 
 ## Read more
 
-- https://rio.thebuilder.dk/llms.txt lists every page of the docs. Add `.md` to a page's URL for its Markdown.
-- https://rio.thebuilder.dk/guides/troubleshooting.md covers targets that never come into view, flicker, and merging refs.
-- https://rio.thebuilder.dk/guides/recipes.md has complete lazy loading, reveal, impression and infinite scroll components.
+- https://rio.thebuilder.dk/guides/recipes.md has complete components.
+- https://rio.thebuilder.dk/guides/troubleshooting.md explains the problems above.
+- https://rio.thebuilder.dk/llms.txt lists the rest of the docs.
