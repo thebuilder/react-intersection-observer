@@ -53,6 +53,7 @@ If your runner does not expose global test APIs, or you prefer importing them, r
 <CodeGroup>
 
 ```ts Vitest
+import { cleanup } from "@testing-library/react";
 import { afterEach, beforeEach, vi } from "vitest";
 import {
   resetIntersectionMocking,
@@ -60,10 +61,14 @@ import {
 } from "react-intersection-observer/test-utils";
 
 beforeEach(() => setupIntersectionMocking(vi.fn));
-afterEach(resetIntersectionMocking);
+afterEach(() => {
+  cleanup();
+  resetIntersectionMocking();
+});
 ```
 
 ```ts Jest
+import { cleanup } from "@testing-library/react";
 import { afterEach, beforeEach, jest } from "@jest/globals";
 import {
   resetIntersectionMocking,
@@ -71,10 +76,15 @@ import {
 } from "react-intersection-observer/test-utils";
 
 beforeEach(() => setupIntersectionMocking(jest.fn));
-afterEach(resetIntersectionMocking);
+afterEach(() => {
+  cleanup();
+  resetIntersectionMocking();
+});
 ```
 
 </CodeGroup>
+
+Testing Library also relies on those globals. Without them it leaves components mounted between tests, which is why the setup calls `cleanup`. It doesn't wrap updates in `act` either, so do that when you check what rendered: `act(() => mockAllIsIntersecting(true))`.
 
 ## Drive a transition
 
@@ -105,14 +115,14 @@ test("ignores the initial false notification", () => {
 
 Pass a boolean to enter or leave. A number selects which of the configured thresholds the observer has crossed, and the mock reports the highest crossed one as `entry.intersectionRatio`. Assert against the thresholds you configured.
 
-These examples work the same in Vitest and Jest.
+In Jest, use `jest.fn` instead of `vi.fn`.
 
 ## Utilities
 
 | Utility | Use |
 | --- | --- |
 | `mockAllIsIntersecting(value)` | Trigger every observed element. |
-| `mockIsIntersecting(element, value)` | Trigger one observed element. |
+| `mockIsIntersecting(element, value)` | Trigger one observed element. If several hooks share the element, only the first one hears it. It throws once `triggerOnce` has stopped observing. |
 | `intersectionMockInstance(element)` | Inspect the mock observer for an element. |
 | `setupIntersectionMocking(mockFn)` | Install the mock yourself with `vi.fn`, `jest.fn`, or a compatible factory. |
 | `resetIntersectionMocking()` | Clear observed elements and mock calls between tests. |

@@ -59,13 +59,13 @@ function RevealDemo() {
   const [root, setRoot] = useState<HTMLElement | null>(null);
   const { inView, ref } = useInView({
     root,
-    threshold: 0.2,
+    rootMargin: "0px 0px -10% 0px",
     triggerOnce: true,
   });
 
   return (
     <Example
-      detail="The text is always in the document. Only its style changes, once, when a fifth of it is visible."
+      detail="The text is always in the document. Only its style changes, once, when it is a little way into view."
       status={
         inView
           ? "The section has been revealed"
@@ -135,6 +135,9 @@ function InfiniteListDemo() {
     "Current",
     "Drift",
     "Ember",
+    "Field",
+    "Glow",
+    "Harbor",
   ]);
   const [loading, setLoading] = useState(false);
   const [hasNextPage, setHasNextPage] = useState(true);
@@ -144,7 +147,7 @@ function InfiniteListDemo() {
 
     setLoading(true);
     window.setTimeout(() => {
-      setItems((current) => [...current, "Field", "Glow", "Harbor"]);
+      setItems((current) => [...current, "Isle", "Juniper", "Kite"]);
       setHasNextPage(false);
       setLoading(false);
     }, 450);

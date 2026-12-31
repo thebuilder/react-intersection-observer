@@ -244,7 +244,7 @@ is `true` on the `entry` you get back.
 ```jsx
 const TrackVisible = () => {
   const { ref, entry } = useInView({ trackVisibility: true, delay: 100 });
-  return <div ref={ref}>{entry?.isVisible}</div>;
+  return <div ref={ref}>{String(entry?.isVisible)}</div>;
 };
 ```
 
@@ -278,7 +278,7 @@ function Component(props) {
   const ref = useRef();
   const { ref: inViewRef, inView } = useInView();
 
-  // Use `useCallback` so we don't recreate the function on each render
+  // Without `useCallback`, the element is observed again on every render, which can loop
   const setRefs = useCallback(
     (node) => {
       // Refs from `useRef` need the node assigned to `current`
@@ -289,14 +289,15 @@ function Component(props) {
     [inViewRef],
   );
 
-  return <div ref={setRefs}>Shared ref is visible: {inView}</div>;
+  return <div ref={setRefs}>Shared ref is visible: {String(inView)}</div>;
 }
 ```
 
 ### `rootMargin` isn't working as expected
 
 `rootMargin` is added to the current `root`. If your application runs inside an
-`<iframe>`, or you defined a custom `root`, that root is not the viewport.
+`<iframe>`, or you defined a custom `root`, that root is not the viewport. In an
+`<iframe>`, set `root: document` for a positive `rootMargin` to have an effect.
 
 If a scrollable container inside the `root` clips the target, use `scrollMargin`
 to change when intersections are calculated for that nested scroll container.
@@ -326,8 +327,8 @@ you can check that your components behave as expected.
 | `mockAllIsIntersecting(isIntersecting)`       | Set `isIntersecting` on every current Intersection Observer instance. Pass a `boolean` or a threshold between 0 and 1.                                                            |
 | `mockIsIntersecting(element, isIntersecting)` | Set `isIntersecting` for the Intersection Observer of one `element`. Pass a `boolean` or a threshold between 0 and 1.                                                             |
 | `intersectionMockInstance(element)`           | Get the mocked `IntersectionObserver` instance for an element, so you can spy on its `observe` and `unobserve` methods.                                                           |
-| `setupIntersectionMocking(mockFn)`            | Mock the `IntersectionObserver`. Call it in `beforeEach`. (Happens automatically in a Jest environment.)                                                                          |
-| `resetIntersectionMocking()`                  | Reset the mocks on `IntersectionObserver`. Call it in `afterEach`. (Happens automatically in a Jest or Vitest environment.)                                                       |
+| `setupIntersectionMocking(mockFn)`            | Mock the `IntersectionObserver`. Call it in `beforeEach`. (Automatic in Jest, and in Vitest with globals.)                                                                          |
+| `resetIntersectionMocking()`                  | Reset the mocks on `IntersectionObserver`. Call it in `afterEach`. (Automatic in Jest, and in Vitest with globals.)                                                       |
 | `destroyIntersectionMocking()`                | Destroy the mock and restore the browser's own `window.IntersectionObserver`.                                                                                                     |
 
 ### Testing libraries
@@ -348,6 +349,7 @@ up and reset the mocking yourself, either in individual tests or in a
 [setup file](https://vitest.dev/config/#setupfiles).
 
 ```js
+import { cleanup } from "@testing-library/react";
 import { vi, beforeEach, afterEach } from "vitest";
 import {
   setupIntersectionMocking,
@@ -359,9 +361,13 @@ beforeEach(() => {
 });
 
 afterEach(() => {
+  cleanup();
   resetIntersectionMocking();
 });
 ```
+
+React Testing Library also needs the globals to clean up after each test, which is
+why `cleanup` is called here.
 
 You only need this if the test environment doesn't expose `beforeEach` globally
 alongside either `jest.fn` or `vi.fn`.
@@ -541,7 +547,7 @@ async function loadPolyfills() {
 
 ## Low-level API
 
-The [`observe`](src/observe.ts) method is the one
+The [`observe`](packages/react-intersection-observer/src/observe.ts) method is the one
 `react-intersection-observer` uses internally to create and destroy
 IntersectionObserver instances. Use it when you need full control over when and
 how observers are created.

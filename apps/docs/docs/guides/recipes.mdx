@@ -3,7 +3,7 @@ title: Recipes
 description: Complete visibility-aware React patterns built with react-intersection-observer.
 ---
 
-Each recipe states the problem, shows a complete component, and calls out the part that is easiest to get wrong. For the API details behind the examples, see [Core APIs](/api/core-apis) and [Observer options](/api/configuration).
+For the API details behind the examples, see [Core APIs](/api/core-apis) and [Observer options](/api/configuration).
 
 ## Load a component when it is close
 
@@ -53,7 +53,7 @@ export function Reveal({ children }: { children: React.ReactNode }) {
   const [enhanced, setEnhanced] = useState(false);
   const { ref, inView } = useInView({
     fallbackInView: true,
-    threshold: 0.2,
+    rootMargin: "0px 0px -10% 0px",
     triggerOnce: true,
   });
 
@@ -62,11 +62,10 @@ export function Reveal({ children }: { children: React.ReactNode }) {
   }, []);
 
   return (
-    <div
-      ref={ref}
-      className={enhanced && !inView ? "reveal reveal-pending" : "reveal"}
-    >
-      {children}
+    <div ref={ref}>
+      <div className={enhanced && !inView ? "reveal reveal-pending" : "reveal"}>
+        {children}
+      </div>
     </div>
   );
 }
@@ -84,7 +83,7 @@ export function Reveal({ children }: { children: React.ReactNode }) {
   transform: translateY(1rem);
 }
 
-@media (prefers-reduced-motion: reduce) {
+@media (prefers-reduced-motion: reduce), print {
   .reveal {
     opacity: 1;
     transform: none;
@@ -95,7 +94,7 @@ export function Reveal({ children }: { children: React.ReactNode }) {
 
 <ObserverDemo recipe="reveal" />
 
-The content stays visible until the observer takes over, and `fallbackInView: true` keeps it visible when observation never arrives. Never make the animation the only way to find important content. Reduced-motion users see it right away.
+The outer element is observed and stays still, so the movement can't push the target out of view. The content stays visible until the observer takes over, and `fallbackInView: true` keeps it visible when observation never arrives. Never make the animation the only way to find important content. Reduced-motion users see it right away.
 
 ## Track an impression
 
@@ -131,7 +130,7 @@ An intersection does not prove anyone actually looked at the content. Add a mini
 
 Observe a sentinel at the end of the list, guard requests while one is in flight, and add a real button for keyboard and assistive-technology users:
 
-```tsx
+```tsx expandable
 import { useState, useTransition, type Key, type ReactNode } from "react";
 import { useInView } from "react-intersection-observer";
 

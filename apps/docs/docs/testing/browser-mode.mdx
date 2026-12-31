@@ -5,7 +5,7 @@ description: Use Vitest Browser Mode to test real scrolling, layout, focus, and 
 
 Vitest Browser Mode runs your component test in a real browser instead of a simulated DOM. The test gets real viewport geometry, CSS layout, scrolling, focus, and the browser's own `IntersectionObserver`.
 
-Use it when the browser is part of what you need to prove. An element entering a scroll container, a `rootMargin` starting work early, a layout change moving a target, the native observer delivering an update: none of those are provable against a fake DOM.
+Use it when the browser is part of what you need to prove. An element entering a scroll container, a `rootMargin` starting work early, a layout change moving a target, the native observer delivering an update: a fake DOM can't test any of these.
 
 Do not load `react-intersection-observer/test-utils` in these tests. Its mock replaces the native observer. For a callback or threshold branch that does not need real geometry, [mock intersections](/testing/mocking-intersections) instead.
 
@@ -61,7 +61,7 @@ function RevealOnScroll() {
 test("updates when the target scrolls into the viewport", async () => {
   const screen = await render(
     <>
-      <div style={{ height: window.innerHeight }} />
+      <div style={{ height: window.innerHeight + 100 }} />
       <RevealOnScroll />
       <div style={{ height: window.innerHeight }} />
     </>,

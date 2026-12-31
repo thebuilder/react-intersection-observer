@@ -21,12 +21,12 @@ export const beats = [
   },
   {
     title: "Wake it up early",
-    text: "`rootMargin` makes the viewport larger, so an image can load before anyone scrolls to it. `triggerOnce` keeps it awake.",
+    text: "`rootMargin` makes the viewport larger, so a chart can load before anyone scrolls to it. `triggerOnce` keeps it awake.",
     code: `<InView rootMargin="200px" triggerOnce>
   {({ ref, inView }) => (
-    <figure ref={ref}>
-      {inView && <img src={src} />}
-    </figure>
+    <div ref={ref} className="chart">
+      {inView && <Chart />}
+    </div>
   )}
 </InView>`,
   },

@@ -33,6 +33,8 @@ Attach `ref` to an element and use `inView` in the render. The browser viewport 
 
 `entry` is the latest observer result, so read geometry from it. It stays `undefined` until the browser delivers the first accepted notification.
 
+Elements with the same options share one observer, so you can use it on every row of a long list.
+
 ## Try it
 
 This demo scrolls inside its own box and has a threshold, so you can see how the options change `inView`.

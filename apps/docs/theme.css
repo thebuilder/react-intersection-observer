@@ -74,9 +74,15 @@ aside nav a.flex[aria-current="page"] {
   color: var(--blume-action-foreground);
 }
 
+/* Blume cuts code off after some 16 lines and scrolls inside the block, which
+   is easy to miss. The longest example has a "Show more" button instead. */
+.prose pre:not([data-expandable]) > code {
+  max-height: none;
+}
+
 /* The section in the phone menu is only brighter than the others. The filled
    row is for the page you are on. */
-#blume-nav-drawer a[aria-current="page"]:not(.blume-nav-link) {
+#blume-nav-drawer a[aria-current]:not(.blume-nav-link) {
   background: none;
   color: var(--blume-foreground);
 }

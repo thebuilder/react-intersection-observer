@@ -13,6 +13,7 @@ Most applications should stick with the standard `inView` signal. Intersection O
 Set `trackVisibility: true` and a `delay` of at least `100` milliseconds:
 
 ```tsx
+import { useRef } from "react";
 import { useOnInView } from "react-intersection-observer";
 
 declare global {
@@ -22,21 +23,25 @@ declare global {
 }
 
 export function Viewability({ onSeen }: { onSeen: () => void }) {
+  const seen = useRef(false);
   const ref = useOnInView(
     (inView, entry) => {
-      if (inView && entry.isVisible === true) onSeen();
+      if (seen.current || !inView || !entry.isVisible) return;
+      seen.current = true;
+      onSeen();
     },
     {
       trackVisibility: true,
       delay: 100,
       threshold: 0.5,
-      triggerOnce: true,
     },
   );
 
   return <div ref={ref}>Measured content</div>;
 }
 ```
+
+`triggerOnce` only looks at `inView`. It would stop at the first intersection, even if the target was covered, so the example keeps its own `seen` flag.
 
 `isVisible` is not in TypeScript's `IntersectionObserverEntry` declaration yet, so add the augmentation once in your application types before reading it. The option works with all three APIs. With `useOnInView`, read `entry.isVisible` inside the callback. With `<InView>`, read it from the render-prop `entry` or from `onChange`.
 
@@ -49,5 +54,3 @@ Missing `isVisible` and a missing observer are separate problems. If the whole `
 ## Test it in a real browser
 
 Verify geometry, clipping, and real occlusion in a real browser. The package mock can drive the v1 fallback branch and your callback, but it cannot cover one element with another, so it can never prove occlusion. In deterministic tests, assert the application behavior you need instead.
-
-Keep the minimum `delay` in shared configuration so a future browser or package update cannot quietly make the observer invalid.

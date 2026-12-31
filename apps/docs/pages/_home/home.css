@@ -83,6 +83,13 @@
   font: 500 1rem var(--blume-font-mono);
 }
 
+@media (48rem <= width < 62rem) {
+  .home-install__command {
+    font-size: 0.875rem;
+    white-space: nowrap;
+  }
+}
+
 .home-install [data-install-state] {
   font-size: 0.95rem;
   font-weight: 600;

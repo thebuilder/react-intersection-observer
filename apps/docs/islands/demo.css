@@ -31,7 +31,7 @@
 }
 
 .example__view {
-  background: var(--color-muted);
+  background: var(--color-background);
   border-radius: 0.25rem;
   height: 14rem;
   overflow-y: auto;
@@ -67,7 +67,7 @@
 }
 
 .example__rows li {
-  background: var(--color-background);
+  background: var(--color-muted);
   border-radius: 0.25rem;
   font-size: 0.9375rem;
   margin: 0;
@@ -75,7 +75,7 @@
 }
 
 .example__card {
-  background: var(--color-background);
+  background: var(--color-muted);
   border-radius: 0.25rem;
   display: grid;
   gap: 0.375rem;

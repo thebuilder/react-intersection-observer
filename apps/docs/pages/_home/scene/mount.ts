@@ -234,14 +234,17 @@ export function mountStory(story: HTMLElement): Mounted {
     holder.replaceChildren();
   };
 
-  /** Goes back to the plain page, and keeps the reader's place in it. */
-  const leave = () => {
-    if (signal.aborted) return;
-    const place = findPlace();
+  const close = () => {
     dispose();
     delete story.dataset.scene;
     story.removeAttribute("data-leaving");
     for (const copy of copies) copy.removeAttribute("style");
+  };
+  /** Goes back to the plain page, and keeps the reader's place in it. */
+  const leave = () => {
+    if (signal.aborted) return;
+    const place = findPlace();
+    close();
     if (place) returnTo(place);
   };
   /** The same, without trying again when the window changes. */
@@ -404,7 +407,8 @@ export function mountStory(story: HTMLElement): Mounted {
     drop();
   }
 
-  if (crowded()) leave();
-  else if (!hasWebGL()) giveUp();
+  // Nobody has seen the scene's layout yet, so there is no place in it to keep.
+  if (!hasWebGL()) story.dataset.sceneFailed = "";
+  if (crowded() || !hasWebGL()) close();
   return { dispose, leave };
 }

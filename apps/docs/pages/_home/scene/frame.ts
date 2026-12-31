@@ -1,7 +1,7 @@
 import { ExtrudeGeometry, Mesh, MeshStandardMaterial, Shape } from "three";
 import { RoundedBoxGeometry } from "three/examples/jsm/geometries/RoundedBoxGeometry.js";
 import type { Look } from "../../../theme/palette";
-import { HIDDEN, type Kit, put } from "./kit";
+import { type Kit, put } from "./kit";
 import { clamp, mix, smooth } from "./math";
 import { ROW, type State } from "./page";
 
@@ -80,7 +80,7 @@ export const createFrame = ({ add, crowd, keep }: Kit) => {
           dashes,
           first + ACROSS + index,
           [sign * x, along * y, 1.4],
-          size ? [size, size, size] : HIDDEN,
+          [size, size, size],
           [0, 0, Math.PI / 2],
         );
       }

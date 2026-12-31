@@ -99,6 +99,7 @@ import Words from "./Words.astro";
     const story = find(document);
     if (!story) return;
     const on = Boolean(story.dataset.scene);
+    const top = scrollY;
     if (on && !canPlay()) mounted?.leave();
     else if (!on && canPlay() && story.dataset.sceneFailed === undefined) {
       story.dataset.scene = "loading";
@@ -106,6 +107,9 @@ import Words from "./Words.astro";
     }
     const next = measure(story);
     if (next !== shape && place) returnTo(place);
+    // The scene was tried, but the words still don't fit beside it.
+    else if (!story.dataset.scene && scrollY !== top)
+      scrollTo({ top, behavior: "instant" });
     shape = next;
   };
 

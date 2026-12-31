@@ -26,8 +26,8 @@ const pages = sidebarForRoute(sidebar, tabs, route, root);
         tabs.map((tab) => (
           <li>
             <a
-              aria-current={tab === activeTab ? "page" : undefined}
-              class="flex items-center gap-2 rounded-[0.65rem] px-2.5 py-1.5 font-medium text-muted-foreground text-sm transition-colors hover:bg-muted hover:text-foreground aria-[current=page]:bg-muted aria-[current=page]:text-foreground"
+              aria-current={tab === activeTab ? "true" : undefined}
+              class="flex items-center gap-2 rounded-[0.65rem] px-2.5 py-1.5 font-medium text-muted-foreground text-sm transition-colors hover:bg-muted hover:text-foreground"
               href={withMountedBase(tab.href ?? tab.path)}
             >
               {tab.label}
