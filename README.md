@@ -26,7 +26,7 @@ animations, lazy loading, impression tracking, and infinite scroll. It ships
 - **Ready to test** - Mocks the Intersection Observer for
   [Jest](https://jestjs.io/) and [Vitest](https://vitest.dev/).
 - **Tree-shakeable** - Only the parts you import end up in your bundle.
-- **Small** - Around 1.15kB gzipped for `useInView`, 1.6kB for `<InView>`.
+- **Small** - Each hook, and `<InView>`, is under 1.4 kB (minified and brotlied).
 
 [![Open in StackBlitz](https://developer.stackblitz.com/img/open_in_stackblitz.svg)](https://stackblitz.com/github/thebuilder/react-intersection-observer)
 
