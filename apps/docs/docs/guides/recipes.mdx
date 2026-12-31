@@ -46,24 +46,19 @@ Add `loading="lazy"` and the browser waits with them for you.
 Keep the animation in CSS and use `triggerOnce` when the reveal should happen only once:
 
 ```tsx
-import { useEffect, useState } from "react";
 import { useInView } from "react-intersection-observer";
 
 export function Reveal({ children }: { children: React.ReactNode }) {
-  const [enhanced, setEnhanced] = useState(false);
   const { ref, inView } = useInView({
+    initialInView: true,
     fallbackInView: true,
     rootMargin: "0px 0px -10% 0px",
     triggerOnce: true,
   });
 
-  useEffect(() => {
-    setEnhanced("IntersectionObserver" in window);
-  }, []);
-
   return (
     <div ref={ref}>
-      <div className={enhanced && !inView ? "reveal reveal-pending" : "reveal"}>
+      <div className={inView ? "reveal" : "reveal reveal-pending"}>
         {children}
       </div>
     </div>
@@ -94,7 +89,7 @@ export function Reveal({ children }: { children: React.ReactNode }) {
 
 <ObserverDemo recipe="reveal" />
 
-The outer element is observed and stays still, so the movement can't push the target out of view. The content stays visible until the observer takes over, and `fallbackInView: true` keeps it visible when observation never arrives. Never make the animation the only way to find important content. Reduced-motion users see it right away.
+The outer element is observed and stays still, so the movement can't push the target out of view. `initialInView: true` renders the content visible, so it works without JavaScript and stays put when it is already on screen. Content further down is hidden by the observer's first report. `fallbackInView: true` keeps it visible in a browser without the API. Never make the animation the only way to find important content. Reduced-motion users see it right away.
 
 ## Track an impression
 
