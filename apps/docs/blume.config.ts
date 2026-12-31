@@ -45,6 +45,8 @@ export default defineConfig({
       ),
     ],
   },
+  // The page that chose between the two testing guides.
+  redirects: [{ from: "/testing", to: "/testing/mocking-intersections" }],
   navigation: {
     tabs: [
       { label: "Docs", path: "/", href: "/overview" },

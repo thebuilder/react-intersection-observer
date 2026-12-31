@@ -4,5 +4,5 @@ export default defineMeta({
   title: "Guides",
   icon: "book-open",
   order: 3,
-  pages: ["recipes", "ssr", "intersection-observer-v2"],
+  pages: ["recipes", "ssr", "troubleshooting", "intersection-observer-v2"],
 });

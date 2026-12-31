@@ -70,6 +70,16 @@ questions:
     routes:
       - /guides/intersection-observer-v2
 
+  - id: fix-target-that-never-intersects
+    question: Why does inView never become true?
+    expected:
+      - The observed element has to render regardless of inView, and needs a box.
+      - A target taller than the viewport cannot reach a threshold of 1.
+      - rootMargin only takes pixels and percentages, and is ignored in an iframe unless root is set.
+      - Merge several refs on one element in a useCallback.
+    routes:
+      - /guides/troubleshooting
+
   - id: test-native-browser-behavior
     question: How should I test real scrolling and observer behavior?
     expected:

@@ -2,7 +2,6 @@
   "$schema": "https://raw.githubusercontent.com/fallow-rs/fallow/main/schema.json",
   "entry": [
     "apps/docs/blume.config.ts",
-    "apps/docs/components.ts",
     "apps/docs/theme.css",
     "apps/docs/docs/**/*.mdx",
     "apps/docs/docs/**/meta.ts",
@@ -64,12 +63,6 @@
         "functions": ["UseOnInViewRender"],
         "maxCrap": 57,
         "reason": "This interactive Storybook demo is intentionally excluded from unit coverage; retain the default structural complexity limits while allowing its measured CRAP score of 56."
-      },
-      {
-        "files": ["apps/docs/components/Logo.astro"],
-        "functions": ["<template>"],
-        "maxCrap": 157,
-        "reason": "The documentation logo has template-only conditional rendering and no unit-test harness; retain the default complexity limits while allowing its estimated CRAP score of 156."
       },
       {
         "files": ["apps/docs/islands/ObserverDemo.tsx"],

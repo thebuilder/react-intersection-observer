@@ -81,7 +81,7 @@ export function TrackedCard({ id, onSeen }: { id: string; onSeen: (id: string) =
 - **Attach `ref` to a DOM element that always renders.** If the observed element only renders when `inView` is true, it never comes into view.
 - **Give the target a size.** Reserve space for lazy content, or every placeholder is in view at once and the page jumps.
 - **Keep a custom `root` in state, not in a ref object.** The hook has to run again once the element exists: `const [root, setRoot] = useState<HTMLDivElement | null>(null)`, then `ref={setRoot}` on the container.
-- **`rootMargin` needs units**, as in `"200px 0px"`.
+- **`rootMargin` takes pixels and percentages only**, as in `"200px 0px"`. `"200"` and `"1rem"` throw. In an iframe it is ignored unless you also set `root: document`.
 - **Do not wait for a first `false`.** The initial out-of-view notification is not reported, unless `initialInView` is `true`. Callbacks run on changes after that.
 - **`entry` is `undefined` at first.** Guard it, and never read it during server rendering.
 - **Do not animate the observed element out of its own trigger area.** Observe a still wrapper and transform a child.
@@ -107,4 +107,5 @@ mockAllIsIntersecting(true);
 ## Read more
 
 - https://rio.thebuilder.dk/llms.txt lists every page of the docs. Add `.md` to a page's URL for its Markdown.
+- https://rio.thebuilder.dk/guides/troubleshooting.md covers targets that never come into view, flicker, and merging refs.
 - https://rio.thebuilder.dk/guides/recipes.md has complete lazy loading, reveal, impression and infinite scroll components.

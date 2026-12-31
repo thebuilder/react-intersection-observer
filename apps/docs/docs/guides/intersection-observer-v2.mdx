@@ -44,7 +44,7 @@ export function Viewability({ onSeen }: { onSeen: () => void }) {
 
 Fewer browsers support v2 than the original API. When a browser has Intersection Observer but no `isVisible`, this package falls back to v1 and sets `entry.isVisible` to the calculated intersection state. Treat that value as an approximation there.
 
-Missing `isVisible` and a missing observer are separate problems. If the whole `IntersectionObserver` API is unavailable, use `fallbackInView` or `defaultFallbackInView` as described in [Configuration](/api/configuration).
+Missing `isVisible` and a missing observer are separate problems. If the whole `IntersectionObserver` API is unavailable, use `fallbackInView` or `defaultFallbackInView` as described in [Observer options](/api/configuration).
 
 ## Test it in a real browser
 

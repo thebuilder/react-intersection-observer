@@ -250,7 +250,7 @@ const TrackVisible = () => {
 
 Check [caniuse](https://caniuse.com/#feat=intersectionobserver-v2) for current
 browser support. If you set `trackVisibility` and the browser doesn't support
-it, the fallback always reports `isVisible` as `true`.
+it, `isVisible` is set to the same value as `inView`.
 
 `isVisible` isn't in the TypeScript `lib.d.ts` file yet, so you also have to
 extend `IntersectionObserverEntry` with the boolean yourself.

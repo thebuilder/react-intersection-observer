@@ -95,23 +95,7 @@ aside nav a.flex[aria-current="page"] {
   fill: var(--blume-accent);
 }
 
-/* The landing page has Blume's own logo slot, which is smaller. */
+/* Blume draws logos smaller. This one holds the name, too. */
 [data-blume-header] svg#light {
   height: min(2rem, 8.2vw);
-}
-
-@media (max-width: 29.999rem) {
-  [data-docs-logo] {
-    flex: none;
-  }
-
-  [data-docs-logo-mobile] {
-    display: inline-flex;
-  }
-}
-
-@media (min-width: 30rem) and (max-width: 47.999rem) {
-  [data-docs-logo-graphic] {
-    display: inline-flex;
-  }
 }

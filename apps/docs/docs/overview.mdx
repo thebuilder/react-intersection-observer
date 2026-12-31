@@ -33,6 +33,16 @@ Attach `ref` to an element and use `inView` in the render. The browser viewport 
 
 `entry` is the latest observer result, so read geometry from it. It stays `undefined` until the browser delivers the first accepted notification.
 
+## Try it
+
+This demo scrolls inside its own box and has a threshold, so you can see how the options change `inView`.
+
+<ObserverDemo />
+
+## Choose an API
+
+Start with [`useInView`](/api/core-apis#useinview). Use [`useOnInView`](/api/core-apis#useoninview) when nothing on screen has to change, such as for tracking an impression. Use [`<InView>`](/api/core-apis#inview) when you prefer render props or a wrapper element.
+
 ## Use it with an agent
 
 Install [the skill](/skill.md) to teach a coding agent which API to pick, the options, and how to test them:
@@ -41,30 +51,11 @@ Install [the skill](/skill.md) to teach a coding agent which API to pick, the op
 npx skills add thebuilder/react-intersection-observer
 ```
 
-## Choose an API
-
-| When you need to | Use | Why |
-| --- | --- | --- |
-| Change what a component renders | [`useInView`](/api/core-apis#useinview) | Returns a `ref`, `inView`, and the latest `entry`. |
-| Run an impression, prefetch, or analytics callback | [`useOnInView`](/api/core-apis#useoninview) | Calls your callback without re-rendering. |
-| Keep observation close to render props or a wrapper | [`<InView>`](/api/core-apis#inview) | Provides render props and supports plain children. |
-
-## Try it
-
-The hook above uses the browser viewport. This demo adds a custom scroll root and a threshold, so you can see how options change the same `inView` state.
-
-<ObserverDemo />
-
-## What you get
-
-- **Shared observer instances.** Targets that use the same options share one `IntersectionObserver`, so observing hundreds of elements is cheap.
-- **Types in the package.** Hooks, components, options, and entries are typed. There is no `@types` package to install.
-- **Two test layers.** `react-intersection-observer/test-utils` drives deterministic transitions, and [Browser Mode](/testing/browser-mode) runs the browser's own observer.
-- **Tree-shakeable.** Import only `useInView` and the rest is left out of your bundle. It is under 1.4 kB, minified and compressed.
-
 ## Where to go next
 
-- [Core APIs](/api/core-apis) covers the full contracts and return values.
+- [Core APIs](/api/core-apis) covers both hooks and the component.
 - [Observer options](/api/configuration) covers thresholds, margins, and scroll containers.
 - [Recipes](/guides/recipes) builds lazy loading, reveals, impressions, and infinite lists.
-- [Testing](/testing) covers verification, and [SSR and fallbacks](/guides/ssr) covers server rendering.
+- [SSR and fallbacks](/guides/ssr) covers server rendering and old browsers.
+- [Troubleshooting](/guides/troubleshooting) covers what usually goes wrong.
+- [Mock intersections](/testing/mocking-intersections) and [Browser Mode](/testing/browser-mode) cover testing.
