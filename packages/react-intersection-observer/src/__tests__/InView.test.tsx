@@ -103,6 +103,32 @@ test("Should recreate observer when threshold change", () => {
   expect(instance.unobserve).toHaveBeenCalled();
 });
 
+test("Should keep the observer when an array threshold has the same values", () => {
+  const { container, rerender } = render(
+    <InView threshold={[0, 0.5]}>Inner</InView>,
+  );
+  const instance = intersectionMockInstance(container.children[0]);
+  vi.spyOn(instance, "unobserve");
+
+  rerender(<InView threshold={[0, 0.5]}>Inner</InView>);
+  expect(instance.unobserve).not.toHaveBeenCalled();
+  expect(intersectionMockInstance(container.children[0])).toBe(instance);
+});
+
+test("Should recreate observer when the values of an array threshold change", () => {
+  const { container, rerender } = render(
+    <InView threshold={[0, 0.5]}>Inner</InView>,
+  );
+  const instance = intersectionMockInstance(container.children[0]);
+  vi.spyOn(instance, "unobserve");
+
+  rerender(<InView threshold={[0, 1]}>Inner</InView>);
+  expect(instance.unobserve).toHaveBeenCalled();
+  expect(intersectionMockInstance(container.children[0]).thresholds).toEqual([
+    0, 1,
+  ]);
+});
+
 test("Should recreate observer when root change", () => {
   const { container, rerender } = render(<InView>Inner</InView>);
   mockAllIsIntersecting(true);
