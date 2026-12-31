@@ -90,7 +90,8 @@ export class InView extends React.Component<
       prevProps.rootMargin !== this.props.rootMargin ||
       prevProps.scrollMargin !== this.props.scrollMargin ||
       prevProps.root !== this.props.root ||
-      prevProps.threshold !== this.props.threshold ||
+      // An inline array is a new array on every render, so compare the values
+      String(prevProps.threshold) !== String(this.props.threshold) ||
       prevProps.triggerOnce !== this.props.triggerOnce ||
       prevProps.skip !== this.props.skip ||
       prevProps.trackVisibility !== this.props.trackVisibility ||
