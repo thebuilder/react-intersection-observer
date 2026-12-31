@@ -18,6 +18,8 @@ Then check the threshold. `threshold: 1` needs the whole element in view at once
 useInView({ rootMargin: "-50% 0px" });
 ```
 
+The specification measures percentages against the width of the root. Browsers use its height for the top and bottom margins, so this is the middle on every screen.
+
 If `threshold: 1` works on some screens and not on others, rounding can keep the ratio just below `1`. Try `0.9`.
 
 ## `rootMargin` does nothing

@@ -66,7 +66,7 @@ return (
 
 ## Get these right
 
-- **Tall targets:** a target taller than the viewport can't reach a high `threshold`. To find the section being read, use `rootMargin: "-50% 0px"`, which shrinks the root to a line across the middle. Short sections at the ends of the page may never reach that line, so handle the top and bottom of the scroll yourself.
+- **Tall targets:** a target taller than the viewport can't reach a high `threshold`. To find the section being read, use `rootMargin: "-50% 0px"`, which shrinks the root to a line across the middle. (Browsers measure top and bottom percentages against the height, although the spec says width.) Short sections at the ends of the page may never reach that line, so handle the top and bottom of the scroll yourself.
 - **Scroll containers:** pass the container as `root`, and keep it in state (`ref={setRoot}`), not in `useRef`.
 - **`rootMargin`** takes only `px` and `%`. `"200"` and `"1rem"` throw. In an iframe, a positive margin does nothing for the frame's own scrolling unless `root` is its `document`. Set that in the client only.
 - **First notification:** the hooks and `<InView>` drop it if the target is out of view, unless `initialInView` is set. Don't wait for a first `false`. `entry` is `undefined` until the first reported change.
